@@ -126,6 +126,29 @@ try {
   }
   check(true, 'ふでばこ・ノート・せってい・タイトルが開く');
 
+  // アクセス計測（GoatCounter）：テスト・自動操作・localhost・追跡拒否では送らない。送る中身に個人の情報がない
+  {
+    const r = await page.evaluate(async () => {
+      const m = await import('./src/core/count.js');
+      const base = { test: false, protocol: 'https:', hostname: 'steadystep-labs.github.io', webdriver: false, dnt: null, gpc: undefined };
+      const url = new URL(m.buildCountUrl({ path: 'start-free', event: true, title: '自由帳を始めた' }));
+      return {
+        pub: m.shouldCount(base),
+        test: m.shouldCount({ ...base, test: true }),
+        local: m.shouldCount({ ...base, hostname: 'localhost' }),
+        bot: m.shouldCount({ ...base, webdriver: true }),
+        dnt: m.shouldCount({ ...base, dnt: '1' }),
+        gpc: m.shouldCount({ ...base, gpc: true }),
+        file: m.shouldCount({ ...base, protocol: 'file:' }),
+        host: url.origin + url.pathname,
+        keys: [...url.searchParams.keys()].sort().join(','),
+        other: m.pagePath('html-classic.itch.zone'),
+      };
+    });
+    check(r.pub && !r.test && !r.local && !r.bot && !r.dnt && !r.gpc && !r.file, '計測を送るのは公開版の普通のブラウザだけ（テスト・localhost・自動操作・追跡拒否では送らない）');
+    check(r.host === 'https://rakugaki-yusha.goatcounter.com/count' && r.keys === 'e,p,rnd,t' && r.other === '/rakugaki/(other)', '計測で送るのはイベント名などだけ（' + r.keys + '）');
+  }
+
   // 「あしたのゲームに足すものを送る」：Xの投稿画面（宛先つき・種類つき）が開く。通信はしない
   {
     const bx = await page.locator('canvas').boundingBox();

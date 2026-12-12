@@ -5,6 +5,7 @@ import { WEAPONS } from '../content/weapons.js';
 import { PASSIVES } from '../content/passives.js';
 import { PALETTE, COLORS } from '../content/colors.js';
 import { app, persist, anomalyName } from '../state.js';
+import { countGameStart } from '../core/count.js';
 import { recordRun } from '../core/save.js';
 import { formatTime } from '../core/share.js';
 import { sfx, unlockAudio } from '../fx/audio.js';
@@ -25,6 +26,7 @@ export class GameScene extends Phaser.Scene {
 
   create() {
     const { mode, seed, anomaly } = this.runData;
+    countGameStart(mode, app.save.stats.runs);
     this.sim = createSim({ seed, mode, anomaly, meta: app.save.meta });
     this.s = this.sim.state;
     this.acc = 0;

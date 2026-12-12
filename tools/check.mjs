@@ -31,7 +31,8 @@ const RULES = [
   [/document\.cookie/, 'Cookie'],
 ];
 // 許可するURL（Xの投稿画面を開くリンクと、リンクカード用の自分のURL）
-const ALLOWED_URLS = ['https://x.com/intent/post', 'https://steadystep-labs.github.io/rakugaki/'];
+// GoatCounter：アクセス計測の画像（/count）だけ。外部スクリプトは読まない（src/core/count.js）
+const ALLOWED_URLS = ['https://x.com/intent/post', 'https://steadystep-labs.github.io/rakugaki/', 'https://rakugaki-yusha.goatcounter.com/count', 'https://www.goatcounter.com/help/'];
 
 const problems = [];
 for (const f of files) {

@@ -62,6 +62,13 @@ Original prompt: みんなの要望（Xのリプ）で毎日1機能ずつ進化�
 - 見送り：「リンクのコピー」ボタン（Xの重み20は、X上で投稿のリンクがコピーされたときの話で、ゲーム側のボタンには効かない）
 - フォント作成ツールはMacでは `~/.venvs/rakugaki-tools/bin/python tools/subset_font.py`（fontTools入りのvenv）
 
+## 2026-12-13 アクセス計測（目標：通算100人）
+- GoatCounter（アカウント名 rakugaki-yusha）。`src/core/count.js`：計測用の画像（/count）を読むだけ。外部スクリプトなし・connect-src は 'none' のまま
+- 記録するもの：ページ（`/rakugaki/`、公開版以外は `/rakugaki/(other)`）、イベント `start-free`・`start-daily`・`first-play`（この端末で初めて＝localStorage `rakugaki.firstPlayCounted`。既存プレイヤーは runs>0 なので数えない）
+- **通算の人数の目安は `first-play` の数**。GoatCounterは同じ人の同じイベントを8時間に1回しか数えない（セッション）ので、`start-*` は「始めた人の数（8時間単位）」で、ボタンを押した回数そのものではない
+- 送らない：?test=1・localhost・file:・navigator.webdriver（自動テスト）・Do Not Track / GPC
+- 確認：スモークテスト（送る条件・送る中身）＋公開URLをローカルに差し替えた実ブラウザでの送信確認
+
 ## TODO（テスト版の後）
 - 背の高いスマホで上下に帯が出る（9:16固定）。高さに合わせて広げるか検討
 - BGMなし（効果音のみ）。音は実機で確認していない

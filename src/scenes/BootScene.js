@@ -1,12 +1,14 @@
 import * as Phaser from '../../vendor/phaser.esm.min.js';
 import { generateDoodles } from '../fx/doodle.js';
 import { initApp, app } from '../state.js';
+import { countPageview } from '../core/count.js';
 
 export class BootScene extends Phaser.Scene {
   constructor() { super('Boot'); }
 
   create() {
     initApp();
+    countPageview();
     generateDoodles(this);
     const go = () => this.scene.start('Title');
     // 手書き風フォントの読み込みを待つ（失敗しても先へ進む）
