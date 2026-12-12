@@ -5,6 +5,26 @@ const X_INTENT = 'https://x.com/intent/post';
 // ゲームのXアカウント（作成後に入れる。例：'rakugaki_yusha'）。入れると、感想や要望の投稿がこのアカウント宛てになる
 export const X_HANDLE = 'rakugaki_yusha';
 
+// シェアに入れるURLはいつも公開版（itch.io などに置いたときも、そこの一時URLを広めないため）
+export const GAME_URL = 'https://steadystep-labs.github.io/rakugaki/';
+
+// このゲームの売り（フック）。シェアを見た人が「何が違うゲームか」を一行でわかるように
+export const HOOK = 'リプで送ったものが、あしたのゲームに増える';
+
+// 「あしたのゲームに足す」要望の種類（答えはプレイヤー自身がXに投稿する。ゲームは何も集めない）
+export const REQUEST_KINDS = [
+  { id: 'weapon', label: 'ぶき・もの', tag: 'ぶき', sub: '例：けしゴムのブーメラン' },
+  { id: 'enemy', label: 'てき・いきもの', tag: 'てき', sub: '例：にげまわるインクのしみ' },
+  { id: 'event', label: 'できごと', tag: 'できごと', sub: '例：一日だけノートがまっくら' },
+  { id: 'other', label: 'そのほか', tag: 'そのほか', sub: 'せってい・見た目・あそびやすさ など' },
+];
+
+export function buildRequestText(kindId) {
+  const k = REQUEST_KINDS.find((r) => r.id === kindId) || REQUEST_KINDS[REQUEST_KINDS.length - 1];
+  const to = X_HANDLE ? `@${X_HANDLE} ` : '';
+  return [`${to}あしたのらくがき勇者に足してほしい【${k.tag}】`, '→ ', '', '#らくがき勇者'].join('\n');
+}
+
 // クリアした人に「このあと、どうなってほしい？」を聞く選択肢（答えはプレイヤー自身がXに投稿する。ゲームは何も集めない）
 export const AFTER_CLEAR_CHOICES = [
   'もっと強い敵とたたかいたい',
@@ -36,6 +56,7 @@ export function buildShareText(result, { day, anomalyName, url }) {
     `らくがき勇者 Day ${day}${modeLabel}`,
     `${head}（Lv${result.level}）`,
     progressBar(result),
+    HOOK,
     '#らくがき勇者',
     url,
   ].filter(Boolean).join('\n');

@@ -126,6 +126,28 @@ try {
   }
   check(true, 'ふでばこ・ノート・せってい・タイトルが開く');
 
+  // 「あしたのゲームに足すものを送る」：Xの投稿画面（宛先つき・種類つき）が開く。通信はしない
+  {
+    const bx = await page.locator('canvas').boundingBox();
+    const tap = (x, y) => page.mouse.click(bx.x + x * (bx.width / 720), bx.y + y * (bx.height / 1280));
+    await page.evaluate(() => { window.__opened = []; window.open = (u) => { window.__opened.push(String(u)); return {}; }; });
+    await tap(360, 1190);
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: join(OUT, '16_request_panel.png') });
+    await tap(360, 500);
+    await page.waitForTimeout(200);
+    const opened = await page.evaluate(() => window.__opened);
+    const text = opened[0] ? decodeURIComponent(new URL(opened[0]).searchParams.get('text') || '') : '';
+    check(opened.length === 1 && opened[0].startsWith('https://x.com/intent/post?') && text.startsWith('@rakugaki_yusha ') && text.includes('【ぶき】'), '要望の送信でXの投稿画面（宛先・種類つき）が開く');
+    await tap(360, 1160);
+    await page.waitForTimeout(200);
+    const share = await page.evaluate(async () => {
+      const m = await import('./src/core/share.js');
+      return m.buildShareText({ status: 'clear', time: 300, level: 12, mode: 'daily' }, { day: 1, anomalyName: 'まっくら', url: m.GAME_URL });
+    });
+    check(share.includes('あしたのゲームに増える') && share.includes('https://steadystep-labs.github.io/rakugaki/'), 'シェア文に売り（フック）と公開URLが入る');
+  }
+
   // 再読み込みでセーブが残る
   const beforeReload = await page.evaluate(() => window.__test.save());
   await page.reload();

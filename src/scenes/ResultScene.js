@@ -1,9 +1,10 @@
 import * as Phaser from '../../vendor/phaser.esm.min.js';
 import { label, button, paper, underline, fadeTo, W, H } from '../ui/ui.js';
 import { app, anomalyName } from '../state.js';
-import { buildShareText, xIntentUrl, shareWithImage, formatTime, AFTER_CLEAR_CHOICES, buildAfterClearText } from '../core/share.js';
+import { buildShareText, xIntentUrl, shareWithImage, formatTime, AFTER_CLEAR_CHOICES, buildAfterClearText, GAME_URL } from '../core/share.js';
 import { PALETTE } from '../content/colors.js';
 import { LORE } from '../content/chronicle.js';
+import { openRequestPanel } from '../ui/requestPanel.js';
 
 export class ResultScene extends Phaser.Scene {
   constructor() { super('Result'); }
@@ -52,8 +53,9 @@ export class ResultScene extends Phaser.Scene {
     const top = clear ? 1010 : 960;
     if (clear) button(this, W / 2, 905, 560, 92, 'クリアのあと、どうなってほしい？', () => this.askAfterClear(), { size: 32, fill: 0xfff6c7 });
     button(this, W / 2, top, 480, 104, 'もう一回', () => this.again(result), { size: 40 });
-    button(this, W / 2 - 125, top + 130, 230, 96, 'シェア', () => this.share(result), { size: 34, fill: 0xeef4fd });
-    button(this, W / 2 + 125, top + 130, 230, 96, 'タイトルへ', () => fadeTo(this, 'Title'), { size: 32 });
+    button(this, W / 2 - 205, top + 130, 190, 96, 'シェア', () => this.share(result), { size: 34, fill: 0xeef4fd });
+    button(this, W / 2, top + 130, 190, 96, 'あした足す', () => openRequestPanel(this), { size: 30, fill: 0xfff6c7, seed: 141 });
+    button(this, W / 2 + 205, top + 130, 190, 96, 'タイトルへ', () => fadeTo(this, 'Title'), { size: 30 });
     this.toast = label(this, W / 2, Math.min(1240, top + 215), '', 26, { color: '#5A5F69' });
   }
 
@@ -66,7 +68,7 @@ export class ResultScene extends Phaser.Scene {
     c.add(label(this, W / 2, 370, 'えらぶと、答えが入ったXの投稿画面がひらくよ。\nこのゲームは答えを集めない（送るかはあなたが決める）', 22, { color: '#5A5F69' }));
     const status = label(this, W / 2, 1060, '', 26, { color: '#2F6FE4' });
     const send = async (choice) => {
-      const text = buildAfterClearText(choice, location.origin + location.pathname);
+      const text = buildAfterClearText(choice, GAME_URL);
       const w = window.open(xIntentUrl(text), '_blank', 'noopener');
       if (w) { status.setText('ありがとう！ Xの画面で送ってね'); return; }
       try { await navigator.clipboard.writeText(text); status.setText('文字をコピーしたよ。Xに貼って送ってね'); } catch (e) { status.setText('うまく開けなかった'); }
@@ -84,7 +86,7 @@ export class ResultScene extends Phaser.Scene {
   }
 
   async share(result) {
-    const url = location.origin + location.pathname;
+    const url = GAME_URL;
     const text = buildShareText(result, { day: app.day, anomalyName: anomalyName(result.anomaly), url });
     const blob = await makeDiaryImage(result, app.day).catch(() => null);
     const ok = await shareWithImage(text, blob);

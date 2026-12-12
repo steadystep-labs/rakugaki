@@ -4,6 +4,7 @@ import { createBoil } from '../fx/boil.js';
 import { app, anomalyName, playedDailyToday, refreshDate } from '../state.js';
 import { dailySeed } from '../core/rng.js';
 import { CURRENT_DAY } from '../content/chronicle.js';
+import { openRequestPanel } from '../ui/requestPanel.js';
 
 export class TitleScene extends Phaser.Scene {
   constructor() { super('Title'); }
@@ -42,7 +43,8 @@ export class TitleScene extends Phaser.Scene {
       this.tweens.add({ targets: badge, scale: 1.15, duration: 500, yoyo: true, repeat: -1 });
     }
 
-    label(this, W / 2, H - 60, 'このゲームは個人情報を集めません', 22, { color: '#8A8F98' });
+    button(this, W / 2, 1190, 540, 76, 'あしたのゲームに足すものを送る', () => openRequestPanel(this), { size: 28, fill: 0xfff6c7, seed: 140 });
+    label(this, W / 2, H - 28, 'このゲームは個人情報を集めません', 20, { color: '#8A8F98' });
   }
 
   startRun(mode) {

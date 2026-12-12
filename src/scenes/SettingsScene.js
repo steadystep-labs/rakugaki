@@ -15,7 +15,8 @@ export class SettingsScene extends Phaser.Scene {
     this.layer = this.add.container(0, 0);
     this.confirmReset = false;
     this.draw();
-    label(this, W / 2, 1040, 'セーブはこの端末の中だけに保存されます。\n名前などの個人情報は一切あつかいません。', 24, { color: '#8A8F98' });
+    label(this, W / 2, 950, '実況・配信・動画の投稿は自由です（連絡不要・収益化OK）', 24, { color: '#2F6FE4' });
+    label(this, W / 2, 1050, 'セーブはこの端末の中だけに保存されます。\n名前などの個人情報は一切あつかいません。', 24, { color: '#8A8F98' });
     button(this, W / 2, 1170, 380, 100, 'もどる', () => fadeTo(this, 'Title'), { size: 36 });
   }
 
