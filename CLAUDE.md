@@ -40,7 +40,7 @@
 2. `node tests/smoke.mjs`（Playwrightで実際に遊ぶ。スクショは `test-output/`）→ スクショを目で見る
 3. `node tests/balance.mjs`（バランス。基準から±20%外れたら不合格。意図した変更なら `--update` で基準を更新し、理由を `progress.md` に書く）
 4. セーブの形を変えたら `src/core/save.js` の `SAVE_VERSION` を上げて `migrations` を書く
-5. 公開（mainへの反映）は、オーナーの承認を得てから
+5. 公開（mainへの反映）は、くろの判断でよい（2026-12-13 オーナーが一任）。お金・規約違反・犯罪になりうること、計測の中身を増やすことは別（上のルール）
 
 ## 技術メモ
 - Phaser 4.2.1 を `vendor/` に同梱（`npm run vendor`）。Phaser公式スキルは `.claude/skills/`（v3と書き方が違うところが多いので、迷ったら `v3-to-v4-migration` を読む）

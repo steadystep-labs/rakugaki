@@ -20,14 +20,20 @@ export class NoteScene extends Phaser.Scene {
     let y = 240;
     label(this, 60, y, 'みんなで描いた年表', 32, { originX: 0, color: '#5A5F69' });
     y += 60;
-    for (const p of [...CHRONICLE].reverse().slice(0, 3)) {
+    // 本文は上端をそろえて置き、実際の高さの分だけ下へ積む（本文が3行に折り返すと見出しに重なっていたため）
+    // 下の「白紙の扉」とぶつからないよう、ここより下には年表を描かない（新しい日から順に入るだけ載せる）
+    const CHRONICLE_BOTTOM = 700;
+    for (const [i, p] of [...CHRONICLE].reverse().entries()) {
       const col = COLORS[p.color]?.css || '#2E3138';
-      label(this, 60, y, `Day ${p.day}`, 34, { originX: 0, color: col });
-      label(this, 190, y, p.title, 32, { originX: 0 });
-      label(this, 190, y + 52, p.text, 24, { originX: 0, color: '#3B3F47', wrap: 470, align: 'left' });
-      label(this, W - 60, y + 112, `描いた人：${p.by}`, 22, { originX: 1, color: '#8A8F98' });
-      y += 170;
+      const dayLabel = label(this, 60, y, `Day ${p.day}`, 34, { originX: 0, color: col });
+      const titleLabel = label(this, 190, y, p.title, 32, { originX: 0 });
+      const body = label(this, 190, y + 26, p.text, 24, { originX: 0, originY: 0, color: '#3B3F47', wrap: 470, align: 'left' });
+      const by = label(this, W - 60, body.y + body.height + 14, `描いた人：${p.by}`, 22, { originX: 1, color: '#8A8F98' });
+      const nextY = by.y + 56;
+      if (i > 0 && nextY - 40 > CHRONICLE_BOTTOM) { [dayLabel, titleLabel, body, by].forEach((o) => o.destroy()); break; }
+      y = nextY;
     }
+    y = Math.max(y, 640);
 
     // 白紙の扉
     y += 20;
