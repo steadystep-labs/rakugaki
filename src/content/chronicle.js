@@ -2,7 +2,7 @@
 // by は要望者の表記（XのID、または「くろ」「名もなき絵描き」）。
 // 要望の原文はここに書かない（くろが書き直した文章だけ）。
 
-export const CURRENT_DAY = 1;
+export const CURRENT_DAY = 2;
 
 export const CHRONICLE = [
   {
@@ -23,12 +23,21 @@ export const CHRONICLE = [
     color: 'green',
     adds: ['みどりのはんこ'],
   },
+  {
+    day: 2,
+    date: '2026-12-13',
+    title: 'ねりケシカスがのびてきた',
+    text: 'ノートのすみで、のびる灰色がうごいた。こわすと、ふたつにちぎれて走りだす。',
+    by: 'くろ',
+    color: 'black',
+    adds: ['ねりケシカス'],
+  },
 ];
 
 // 白紙の扉：Xに届いた声（リプ）の数。くろが数えた実数だけを入れる。
 export const VOICES = {
   count: 0,
-  countedAt: '2026-10-19',
+  countedAt: '2026-12-13',
   milestones: [10, 30, 100, 300, 1000],
 };
 

@@ -19,7 +19,7 @@ await page.evaluate(() => {
   const scene = window.__test && Phaser_scene();
   function Phaser_scene() { return document.querySelector('canvas') && window.__phaserGame; }
 });
-const keys = ['hero', 'crumb', 'runner', 'lump', 'spitter', 'boss', 'pencilShot', 'plane', 'needle', 'enemyShot', 'xp', 'ink', 'scrap', 'splash', 'crayon', 'smudge', 'rulerIcon', 'star', 'heart', 'joyKnob'];
+const keys = ['hero', 'crumb', 'runner', 'lump', 'spitter', 'neri', 'boss', 'pencilShot', 'plane', 'needle', 'enemyShot', 'xp', 'ink', 'scrap', 'splash', 'crayon', 'smudge', 'rulerIcon', 'star', 'heart', 'joyKnob'];
 const html = await page.evaluate(async (keys) => {
   const out = [];
   const tm = window.__gameTextures;

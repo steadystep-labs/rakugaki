@@ -16,6 +16,11 @@ export const ENEMIES = {
     name: 'とびケシカス', behavior: 'keepAway', radius: 17, hp: 18, speed: 95, damage: 6, xp: 2, from: 150,
     keepDistance: 260, shootEvery: 2.6, shotSpeed: 260, shotDamage: 10,
   },
+  // Day 2（くろの気まぐれ）：のびる・ちぎれる。こわすと、はしりケシカス2ひきにちぎれる
+  neri: {
+    name: 'ねりケシカス', behavior: 'chase', radius: 22, hp: 24, speed: 70, damage: 8, xp: 2, from: 120,
+    splitInto: { type: 'runner', count: 2 },
+  },
   boss: {
     name: 'おおけしごむ', behavior: 'boss', radius: 64, hp: 3600, speed: 72, damage: 22, xp: 0, from: 300,
     chargeEvery: 4.2, chargeSpeed: 520, chargeTime: 0.75, rubLife: 3.0, rubDps: 18, summonEvery: 6,

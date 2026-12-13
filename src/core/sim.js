@@ -136,6 +136,7 @@ export function createSim({ seed = 1, mode = 'free', anomaly = null, meta = {}, 
     const lumpOk = countType('lump') < 12 + Math.floor(t / 60);
     if (t >= ENEMIES.runner.from) w.push(['runner', Math.min(0.8, 0.35 + (t - 45) / 300)]);
     if (t >= ENEMIES.lump.from && lumpOk) w.push(['lump', Math.min(0.22, 0.1 + (t - 90) / 800)]);
+    if (t >= ENEMIES.neri.from) w.push(['neri', Math.min(0.14, 0.06 + (t - 120) / 1200)]);
     if (t >= ENEMIES.spitter.from) w.push(['spitter', Math.min(0.22, 0.08 + (t - 150) / 800)]);
     let total = 0;
     for (const [, v] of w) total += v;
@@ -272,7 +273,7 @@ export function createSim({ seed = 1, mode = 'free', anomaly = null, meta = {}, 
     // しずくの価値は時間で少し上がるが、3:00 で打ち止め（終盤にどんどん溜まらないように）
     const xp = def.xp * amods.xpMul * (1 + Math.min(s.t, 180) / 450);
     dropXp(e.x, e.y, xp);
-    const inkChance = e.type === 'lump' ? 0.3 : e.type === 'spitter' ? 0.2 : 0.08;
+    const inkChance = e.type === 'lump' ? 0.3 : e.type === 'spitter' ? 0.2 : e.type === 'neri' ? 0.12 : 0.08;
     if (rng.chance(inkChance)) s.drops.push({ id: s.nextId++, kind: 'ink', x: e.x, y: e.y, value: 1, pull: false, pullT: 0 });
     // 回復は終盤ほど落ちにくい（3:00以降は半分以下）。終盤に回復しつづけて死ななくなっていたため
     else if (rng.chance(s.t < 180 ? 0.008 : 0.0035)) s.drops.push({ id: s.nextId++, kind: 'heal', x: e.x, y: e.y, value: 18, pull: false, pullT: 0 });
