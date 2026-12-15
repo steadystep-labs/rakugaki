@@ -21,7 +21,13 @@ export const ANOMALIES = {
     by: 'くろ',
     mods: { darkness: 230 },
   },
+  tiny: {
+    name: 'ちびケシカス',
+    desc: '敵が小さく、すばやく、もろい',
+    by: 'くろ',
+    mods: { enemyRadiusMul: 0.7, enemySpeedMul: 1.25, enemyHpMul: 0.7, xpMul: 0.85 },
+  },
 };
 
 // 日替わりで使う異変の順番（日付のシードで選ぶ）
-export const ANOMALY_ROTATION = ['giant', 'earlyBird', 'dark'];
+export const ANOMALY_ROTATION = ['giant', 'earlyBird', 'dark', 'tiny'];
