@@ -11,7 +11,7 @@
     "test": "node tools/check.mjs && node tests/sim.test.mjs && node tests/smoke.mjs && node tests/balance.mjs"
   },
   "dependencies": {
-    "phaser": "4.2.1"
+    "phaser": "4.3.0"
   },
   "devDependencies": {
     "playwright": "1.64.0"
