@@ -115,7 +115,7 @@ export class GameScene extends Phaser.Scene {
     this.input.on('pointerdown', (p) => {
       unlockAudio();
       if (this.levelUpOpen || this.paused || this.ended) return;
-      if (p.y < 150 && p.x > W - 140) return; // 一時停止ボタンの上
+      if (isLandscape() ? p.y < 90 && p.x > W - 100 : p.y < 150 && p.x > W - 140) return; // 一時停止ボタンの上
       if (this.joy.id !== null) return;
       this.joy = { id: p.id, ox: p.x, oy: p.y, x: 0, y: 0 };
       this.joyRing.setPosition(p.x, p.y).setVisible(true);
@@ -518,6 +518,8 @@ export class GameScene extends Phaser.Scene {
 
   buildHud() {
     const d = 100;
+    if (isLandscape()) { this.buildSlimHud(d); return; }
+    this.hudPos = { xp: [24, 27], boss: [80, 194] };
     const backing = this.add.graphics().setScrollFactor(0).setDepth(d - 1);
     backing.fillStyle(PALETTE.paper, 0.92);
     backing.fillRect(0, 0, W, this.s.anomaly ? 140 : 112);
@@ -533,9 +535,26 @@ export class GameScene extends Phaser.Scene {
     this.bossName = label(this, W / 2, 162, 'おおけしごむ', 28, { color: '#E2463A' }).setScrollFactor(0).setDepth(d).setVisible(false);
   }
 
+  // 横の画面の上のバー：白い帯を敷かず、1行に小さくまとめる（遊ぶ場所を広く見せる）。文字は白い縁取りで読めるようにする
+  buildSlimHud(d) {
+    const edge = (t) => t.setStroke('#FDFEFF', 7).setScrollFactor(0).setDepth(d);
+    const y = 46;
+    this.hudPos = { xp: [24, 14], boss: [W / 2 - 240, 84] };
+    this.xpBar = this.makeBar(W - 48, 8, d, true);
+    this.bossBar = this.makeBar(480, 12, d, true);
+    this.lvText = edge(label(this, 24, y, 'Lv 1', 28, { originX: 0 }));
+    this.timeText = edge(label(this, W / 2, y, '0:00', 36));
+    if (this.s.anomaly) edge(label(this, W / 2 + 70, y + 2, `異変：${anomalyName(this.s.anomaly)}`, 20, { originX: 0, color: '#5A5F69' }));
+    this.inkIcon = this.add.image(W - 190, y, ATLAS, 'ink_0').setScrollFactor(0).setDepth(d).setScale(0.7);
+    this.inkText = edge(label(this, W - 172, y, '0', 26, { originX: 0 }));
+    const pause = button(this, W - 54, y + 4, 64, 52, 'll', () => this.togglePause(), { size: 24, seed: 7 });
+    pin(pause).setDepth(d + 1);
+    this.bossName = edge(label(this, W / 2, 112, 'おおけしごむ', 24, { color: '#E2463A' })).setVisible(false);
+  }
+
   updateHud() {
     const s = this.s, h = s.hero;
-    this.setBar(this.xpBar, 24, 27, h.xp / h.xpNext);
+    this.setBar(this.xpBar, this.hudPos.xp[0], this.hudPos.xp[1], h.xp / h.xpNext);
     // 文字は変わったときだけ描き直す
     const set = (t, v) => { if (t._v !== v) { t.setText(v); t._v = v; } };
     set(this.lvText, `Lv ${h.level}`);
@@ -543,7 +562,7 @@ export class GameScene extends Phaser.Scene {
     set(this.inkText, `${h.ink}`);
     const bossOn = !!(s.boss && s.boss.hp > 0);
     this.bossName.setVisible(bossOn);
-    this.setBar(this.bossBar, 80, 194, bossOn ? s.boss.hp / s.boss.maxHp : 0, PALETTE.danger, bossOn);
+    this.setBar(this.bossBar, this.hudPos.boss[0], this.hudPos.boss[1], bossOn ? s.boss.hp / s.boss.maxHp : 0, PALETTE.danger, bossOn);
   }
 
   // ---------- レベルアップ ----------
