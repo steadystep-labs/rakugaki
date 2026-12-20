@@ -228,6 +228,19 @@ try {
 
   check(pc.errors.length === 0, `PCでもエラーがない${pc.errors.length ? '：' + pc.errors.slice(0, 3).join(' / ') : ''}`);
 
+  // ---------- ホーム画面に追加（PWA） ----------
+  // ページの中からは通信できない（CSP connect-src 'none'）ので、テスト側から読む
+  const mfHref = await page.evaluate(() => document.querySelector('link[rel=manifest]')?.getAttribute('href'));
+  const mfRes = await fetch(`${BASE}/${mfHref}`);
+  const mf = { ok: mfRes.ok, json: await mfRes.json() };
+  check(mf.ok && mf.json.display === 'fullscreen' && mf.json.start_url === './', 'ホーム画面用の設定（manifest）が読める・全画面で開く');
+  const iconsOk = (await Promise.all([...mf.json.icons.map((i) => i.src), 'assets/app/apple-touch-icon.png'].map((src) => fetch(`${BASE}/${src}`).then((r) => r.ok)))).every(Boolean);
+  check(iconsOk && mf.json.icons.some((i) => i.purpose === 'maskable'), 'ホーム画面用のアイコンがそろっている');
+  await page.evaluate(() => window.__test.goto('Settings'));
+  await waitScene(page, 'Settings');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: join(OUT, '09b_settings_install.png') });
+
   // ---------- スマホ横・回転 ----------
   const land = await newPage({ width: 844, height: 390 }, { isMobile: true, hasTouch: true });
   await land.goto(`${BASE}/?test=1&date=2026-10-13`);

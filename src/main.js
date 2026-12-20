@@ -7,6 +7,7 @@ import { ShopScene } from './scenes/ShopScene.js';
 import { NoteScene } from './scenes/NoteScene.js';
 import { SettingsScene } from './scenes/SettingsScene.js';
 import { installTestHooks } from './test/hooks.js';
+import './core/install.js';
 import { W, setScreen, screenSizeFor } from './ui/ui.js';
 
 // 画面の外（ゲームのまわりの余白）にドラッグしても操作が切れないよう、入力は #game 全体で受け取る

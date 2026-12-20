@@ -3,6 +3,7 @@ import { label, button, paper, underline, fadeTo, pageLayout, PAGE_W as W } from
 import { app, persist } from '../state.js';
 import { defaultSave } from '../core/save.js';
 import { setSoundEnabled } from '../fx/audio.js';
+import { isInstalled, tryInstall } from '../core/install.js';
 
 export class SettingsScene extends Phaser.Scene {
   constructor() { super('Settings'); }
@@ -20,11 +21,19 @@ export class SettingsScene extends Phaser.Scene {
     this.scale.on('enterfullscreen', redraw);
     this.scale.on('leavefullscreen', redraw);
     this.events.once('shutdown', () => { this.scale.off('enterfullscreen', redraw); this.scale.off('leavefullscreen', redraw); });
-    label(this, W / 2, 950, '実況・配信・動画の投稿は自由です（連絡不要・収益化OK）', 24, { color: '#2F6FE4' });
-    label(this, W / 2, 1050, 'セーブはこの端末の中だけに保存されます。\n名前などの個人情報は一切あつかいません。', 24, { color: '#8A8F98' });
-    button(this, W / 2, 1170, 380, 100, 'もどる', () => fadeTo(this, 'Title'), { size: 36 });
-    // 横の画面：左に見出しと説明・もどる、右に切りかえ
-    pageLayout(this, [[[0, 240], [900, 1240]], [[240, 880]]], { base: true, fade: true });
+    // ホーム画面に追加（ブラウザの枠なしの全画面で遊べる）。すでにホーム画面から開いていれば出さない
+    if (!isInstalled()) {
+      const hint = label(this, W / 2, 975, '', 22, { color: '#2F6FE4' });
+      button(this, W / 2, 905, 560, 86, 'ホーム画面に追加（全画面で遊べる）', async () => {
+        const r = await tryInstall();
+        if (typeof r === 'string') hint.setText(r);
+      }, { size: 28, fill: 0xeef4fd, seed: 95 });
+    }
+    label(this, W / 2, 1035, '実況・配信・動画の投稿は自由です（連絡不要・収益化OK）', 24, { color: '#2F6FE4' });
+    label(this, W / 2, 1100, 'セーブはこの端末の中だけに保存されます。\n名前などの個人情報は一切あつかいません。', 24, { color: '#8A8F98' });
+    button(this, W / 2, 1195, 380, 90, 'もどる', () => fadeTo(this, 'Title'), { size: 36 });
+    // 横の画面：左に見出し・ホーム画面に追加・説明・もどる、右に切りかえ
+    pageLayout(this, [[[0, 240], [855, 1245]], [[240, 852]]], { base: true, fade: true });
   }
 
   draw() {
@@ -43,7 +52,7 @@ export class SettingsScene extends Phaser.Scene {
       this.layer.add(button(this, W - 190, y, 220, 100, on ? 'オン' : 'オフ', () => this.toggle(key), { size: 36, fill: on ? 0xeef4fd : 0xffffff, seed: 60 + i }));
     });
     const resetText = this.confirmReset ? 'ほんとうに消す？（もう一度押す）' : 'セーブデータを消す';
-    this.layer.add(button(this, W / 2, 830, 560, 100, resetText, () => this.reset(), { size: 30, seed: 90 }));
+    this.layer.add(button(this, W / 2, 795, 560, 90, resetText, () => this.reset(), { size: 30, seed: 90 }));
   }
 
   toggle(key) {
