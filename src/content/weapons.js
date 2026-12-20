@@ -1,6 +1,6 @@
 // 武器の定義。毎日の要望はここに1件足すだけで入るようにする。
 // level は 1〜5。stats(level) がその段階の性能を返す。
-// kind は sim.js の挙動の種類：'shot' | 'swing' | 'orbit' | 'homing' | 'trail'
+// kind は sim.js の挙動の種類：'shot' | 'swing' | 'orbit' | 'homing' | 'trail' | 'pulse'（shot は spread で広がりを変えられる）
 
 export const WEAPONS = {
   pencil: {
@@ -104,6 +104,26 @@ export const WEAPONS = {
       knockback: [380, 400, 420, 440, 480][lv - 1],
     }),
     levelText: ['', 'いりょく+', 'ひろく押す', 'いりょく+', 'もっとひろく・はやく'],
+  },
+  tack: {
+    name: 'がびょう',
+    desc: '前にパラッとばらまく。ちかい敵につよい',
+    color: 'black',
+    kind: 'shot',
+    addedDay: 4,
+    by: 'くろ',
+    stats: (lv) => ({
+      cooldown: [1.6, 1.5, 1.4, 1.3, 1.15][lv - 1],
+      damage: [9, 10, 12, 13, 15][lv - 1],
+      count: [4, 5, 5, 6, 7][lv - 1],
+      pierce: 0,
+      spread: 0.3,
+      range: 230, // とどく距離（speed×life）より少し遠くまで狙う
+      speed: 560,
+      radius: 8,
+      life: 0.32,
+    }),
+    levelText: ['', '1本ふえる', 'いりょく+', '1本ふえる', '1本ふえる・はやい'],
   },
 };
 

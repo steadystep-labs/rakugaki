@@ -439,11 +439,11 @@ export function createSim({ seed = 1, mode = 'free', anomaly = null, meta = {}, 
       if (w.cd > 0) continue;
       const cooldown = st.cooldown * s.mods.cooldownMul;
       if (def.kind === 'shot') {
-        const target = aimTarget(h.x, h.y, 640);
+        const target = aimTarget(h.x, h.y, st.range ?? 640);
         if (!target) { w.cd = 0.1; continue; }
         const base = Math.atan2(target.y - h.y, target.x - h.x);
         for (let i = 0; i < st.count; i++) {
-          const a = base + (i - (st.count - 1) / 2) * 0.16;
+          const a = base + (i - (st.count - 1) / 2) * (st.spread ?? 0.16);
           s.projectiles.push({
             id: s.nextId++, team: 'hero', weapon: w.id, x: h.x, y: h.y,
             vx: Math.cos(a) * st.speed, vy: Math.sin(a) * st.speed,

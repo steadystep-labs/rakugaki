@@ -13,7 +13,7 @@ import { wobblyRect, ATLAS } from '../fx/doodle.js';
 import { label, button, fadeTo, pin, W, H } from '../ui/ui.js';
 
 const DAY_COLOR = COLORS.blue.hex;
-const ICONS = { pencil: 'pencilShot', ruler: 'rulerIcon', compass: 'needle', plane: 'plane', crayonBlue: 'crayon', stampGreen: 'stampIcon' };
+const ICONS = { pencil: 'pencilShot', ruler: 'rulerIcon', compass: 'needle', plane: 'plane', crayonBlue: 'crayon', stampGreen: 'stampIcon', tack: 'pencilShot' };
 const BOIL_MS = 125;
 const VIS = 1.15; // 見た目の拡大率（スマホで小さすぎないように）
 
