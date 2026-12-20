@@ -480,7 +480,7 @@ export class GameScene extends Phaser.Scene {
   makeDarkness(radius) {
     const key = `darkness_${radius}_${W}x${H}`;
     if (!this.textures.exists(key)) {
-      const w = W * 2 + 200, hh = H * 2 + 200;
+      const w = Math.min(4096, W * 2 + 200), hh = Math.min(4096, H * 2 + 200); // 画像の大きさの上限（4096）を超えないように
       const t = this.textures.createCanvas(key, w, hh);
       const c = t.getContext();
       c.fillStyle = 'rgba(29,34,48,0.93)';
@@ -555,8 +555,8 @@ export class GameScene extends Phaser.Scene {
     bg.fillStyle(PALETTE.paper, 0.86); bg.fillRect(0, 0, W, H);
     c.add(bg);
     const wide = isLandscape();
-    c.add(label(this, W / 2, wide ? 100 : 250, 'レベルアップ！', 64));
-    c.add(label(this, W / 2, wide ? 170 : 322, `Lv ${this.s.hero.level}　ひとつ選んでね`, 30, { color: '#5A5F69' }));
+    c.add(label(this, W / 2, wide ? Math.round(H * 0.2) : 250, 'レベルアップ！', 64));
+    c.add(label(this, W / 2, wide ? Math.round(H * 0.2) + 70 : 322, `Lv ${this.s.hero.level}　ひとつ選んでね`, 30, { color: '#5A5F69' }));
     this.cards = [];
     this.s.choices.forEach((ch, i) => {
       const info = this.describe(ch);
@@ -566,7 +566,7 @@ export class GameScene extends Phaser.Scene {
         const n = this.s.choices.length;
         const cw = Math.min(380, (W - 80 - (n - 1) * 30) / n), chh = 360;
         const x = W / 2 + (i - (n - 1) / 2) * (cw + 30);
-        card = button(this, x, 440, cw, chh, '', (p) => this.pick(i, p), { fill: 0xfff6c7, seed: 31 + i * 5, fireOnDown: true });
+        card = button(this, x, Math.min(Math.round(H * 0.2) + 330, H - 210), cw, chh, '', (p) => this.pick(i, p), { fill: 0xfff6c7, seed: 31 + i * 5, fireOnDown: true });
         card.add(this.add.image(0, -100, ATLAS, `${info.icon}_0`).setScale(info.iconScale));
         card.add(label(this, 0, -10, info.name, 40));
         card.add(label(this, cw / 2 - 18, -chh / 2 + 30, info.tag, 28, { originX: 1, color: info.tag === 'NEW' ? '#2F6FE4' : '#5A5F69' }));
@@ -651,7 +651,7 @@ export class GameScene extends Phaser.Scene {
     bg.fillStyle(PALETTE.paper, 0.9); bg.fillRect(0, 0, W, H);
     c.add(bg);
     const wide = isLandscape();
-    const top = wide ? 150 : 420, y0 = wide ? 300 : 620, gap = wide ? 135 : 160;
+    const top = wide ? Math.round(H / 2 - 210) : 420, y0 = wide ? Math.round(H / 2 - 60) : 620, gap = wide ? 135 : 160;
     c.add(label(this, W / 2, top, 'ひとやすみ', 64));
     c.add(button(this, W / 2, y0, 440, 110, 'つづける', () => this.togglePause(), { size: 42 }));
     c.add(button(this, W / 2, y0 + gap, 440, 110, 'やめてタイトルへ', () => { this.togglePause(); this.sim.finish('dead'); }, { size: 34 }));

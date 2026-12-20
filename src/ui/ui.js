@@ -14,10 +14,18 @@ export function setScreen(w, h) { W = w; H = h; }
 export const isLandscape = () => W > H;
 
 // 窓の大きさから、ゲームの画面の大きさを決める
+// 横の画面は、窓の1px（CSS）あたりの大きさを縦持ちのスマホ（390px幅に720）とそろえる。
+// → 横持ちのスマホは高さ720のまま、PCは窓が大きいぶん引きの画面になり、引き伸ばしで絵が粗くならない
+const PER_CSS_PX = 720 / 390;
 export function screenSizeFor(vw, vh) {
   if (!vw || !vh || vw <= vh) return { w: PAGE_W, h: PAGE_H };
-  return { w: Math.round(Math.min(1600, Math.max(960, (720 * vw) / vh))), h: 720 };
+  const h = Math.round(Math.min(1200, Math.max(720, vh * PER_CSS_PX)));
+  const w = Math.round(Math.min(h * 2.22, Math.max((h * 4) / 3, (h * vw) / vh)));
+  return { w, h };
 }
+
+// 文字は画面の画素の細かさに合わせて描く（拡大して映しても粗くならないように）
+const TEXT_RES = Math.min(2, Math.max(1, Math.ceil(globalThis.devicePixelRatio || 1)));
 
 export function label(scene, x, y, str, size = 36, opts = {}) {
   const t = scene.add.text(x, y, str, {
@@ -28,6 +36,7 @@ export function label(scene, x, y, str, size = 36, opts = {}) {
     lineSpacing: opts.lineSpacing ?? Math.round(size * 0.25),
     wordWrap: opts.wrap ? { width: opts.wrap, useAdvancedWrap: true } : undefined,
     padding: { top: 6, bottom: 6 },
+    resolution: TEXT_RES,
   });
   t.setOrigin(opts.originX ?? 0.5, opts.originY ?? 0.5);
   return t;
@@ -92,7 +101,7 @@ export function pageLayout(scene, columns, opts = {}) {
   const colW = W / columns.length;
   columns.forEach((ranges, ci) => {
     const total = ranges.reduce((a, [y0, y1]) => a + (y1 - y0), 0);
-    const zoom = Math.min(1, (colW - 24) / PAGE_W, (H - 24) / total);
+    const zoom = Math.min(1.3, (colW - 24) / PAGE_W, (H - 24) / total);
     const x = colW * (ci + 0.5) - (PAGE_W * zoom) / 2;
     let y = (H - total * zoom) / 2;
     ranges.forEach(([y0, y1], ri) => {
