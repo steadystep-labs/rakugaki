@@ -199,6 +199,23 @@ try {
   await waitScene(pc, 'Title');
   await pc.waitForTimeout(400);
   await pc.screenshot({ path: join(OUT, '11_pc_title.png') });
+  // 画面の外（まわりの余白）までドラッグしても操作が切れない
+  await pc.evaluate(() => window.__test.start('free', 7));
+  await waitScene(pc, 'Game');
+  const cb = await pc.locator('canvas').boundingBox();
+  const pcx = cb.x + cb.width / 2, pcy = cb.y + cb.height * 0.6;
+  await pc.mouse.move(pcx, pcy);
+  await pc.mouse.down();
+  await pc.mouse.move(cb.x - 200, pcy, { steps: 10 });
+  const joyOut = await pc.evaluate(() => window.__test.joy());
+  await pc.mouse.move(cb.x - 200, pcy - 300, { steps: 6 });
+  const joyOut2 = await pc.evaluate(() => window.__test.joy());
+  await pc.screenshot({ path: join(OUT, '11b_pc_drag_outside.png') });
+  await pc.mouse.up();
+  const joyUp = await pc.evaluate(() => window.__test.joy());
+  check(joyOut && joyOut.id !== null && joyOut.x < -0.9, `PC：画面の外まで引っぱっても左へ進む（x=${joyOut?.x?.toFixed(2)}）`);
+  check(joyOut2 && joyOut2.y < -0.3, `PC：画面の外で向きを変えても追いかける（y=${joyOut2?.y?.toFixed(2)}）`);
+  check(joyUp && joyUp.id === null, 'PC：画面の外で離すとスティックが消える');
   check(pc.errors.length === 0, `PCでもエラーがない${pc.errors.length ? '：' + pc.errors.slice(0, 3).join(' / ') : ''}`);
 
   // ---------- 実際のタップ操作（テスト用の差し込み口を使わない） ----------

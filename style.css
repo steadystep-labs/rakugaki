@@ -6,7 +6,7 @@
 html, body {
   margin: 0;
   height: 100%;
-  background: #dfe6ef;
+  background: #FDFEFF;
   overflow: hidden;
   overscroll-behavior: none;
   touch-action: none;
@@ -14,5 +14,18 @@ html, body {
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
-#game { width: 100%; height: 100%; }
-canvas { display: block; }
+#game {
+  width: 100%; height: 100%;
+  display: flow-root; /* canvas の上の余白が外に突き抜けて、全体が下にずれるのを防ぐ */
+  /* まわりの余白も方眼ノートにする（マスの大きさ・位置は main.js がゲームに合わせる） */
+  --cell: 32px; --ox: 50%; --oy: 0px; --line: 1.3px; --thin: 0.7px;
+  background-color: #FDFEFF;
+  background-image:
+    linear-gradient(#d6e4f3 var(--line), transparent var(--line)),
+    linear-gradient(90deg, #d6e4f3 var(--line), transparent var(--line)),
+    linear-gradient(rgba(214, 228, 243, 0.6) var(--thin), transparent var(--thin)),
+    linear-gradient(90deg, rgba(214, 228, 243, 0.6) var(--thin), transparent var(--thin));
+  background-size: var(--cell) var(--cell), var(--cell) var(--cell), calc(var(--cell) / 2) calc(var(--cell) / 2), calc(var(--cell) / 2) calc(var(--cell) / 2);
+  background-position: var(--ox) var(--oy);
+}
+canvas { display: block; box-shadow: 0 0 0 1px rgba(46, 49, 56, 0.08); }

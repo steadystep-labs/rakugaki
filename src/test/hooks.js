@@ -29,6 +29,7 @@ export function installTestHooks(game) {
     // 指を置いたまま選んだ場合（そのままスティックになるか）の確認用
     chooseHolding: (i) => { const g = gameScene(); if (g) { g.pick(i, { isDown: true, id: 99, x: 300, y: 900 }); return g.joy.id; } return null; },
     finish: (status) => { const g = gameScene(); if (g) g.sim.finish(status); },
+    joy: () => { const g = gameScene(); return g ? { ...g.joy } : null; },
     setHp: (hp) => { const g = gameScene(); if (g) g.s.hero.hp = hp; },
     save: () => JSON.parse(JSON.stringify(app.save)),
     audio: () => ({ ...audioStats }),
