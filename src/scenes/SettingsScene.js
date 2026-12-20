@@ -1,5 +1,5 @@
 import * as Phaser from '../../vendor/phaser.esm.min.js';
-import { label, button, paper, underline, fadeTo, W } from '../ui/ui.js';
+import { label, button, paper, underline, fadeTo, pageLayout, PAGE_W as W } from '../ui/ui.js';
 import { app, persist } from '../state.js';
 import { defaultSave } from '../core/save.js';
 import { setSoundEnabled } from '../fx/audio.js';
@@ -15,9 +15,16 @@ export class SettingsScene extends Phaser.Scene {
     this.layer = this.add.container(0, 0);
     this.confirmReset = false;
     this.draw();
+    // 全画面のオン・オフが変わったら表示を直す（窓の形が同じだと画面は組み直されないため）
+    const redraw = () => this.draw();
+    this.scale.on('enterfullscreen', redraw);
+    this.scale.on('leavefullscreen', redraw);
+    this.events.once('shutdown', () => { this.scale.off('enterfullscreen', redraw); this.scale.off('leavefullscreen', redraw); });
     label(this, W / 2, 950, '実況・配信・動画の投稿は自由です（連絡不要・収益化OK）', 24, { color: '#2F6FE4' });
     label(this, W / 2, 1050, 'セーブはこの端末の中だけに保存されます。\n名前などの個人情報は一切あつかいません。', 24, { color: '#8A8F98' });
     button(this, W / 2, 1170, 380, 100, 'もどる', () => fadeTo(this, 'Title'), { size: 36 });
+    // 横の画面：左に見出しと説明・もどる、右に切りかえ
+    pageLayout(this, [[[0, 240], [900, 1240]], [[240, 880]]], { base: true, fade: true });
   }
 
   draw() {
@@ -28,8 +35,10 @@ export class SettingsScene extends Phaser.Scene {
       ['shake', '画面のゆれ', st.shake],
       ['flash', '光る演出', st.flash],
     ];
+    // 全画面（ブラウザの全画面機能。使えない端末＝iPhoneのSafariなどでは出さない）
+    if (this.scale.fullscreen.available) rows.push(['fullscreen', '全画面', this.scale.isFullscreen]);
     rows.forEach(([key, name, on], i) => {
-      const y = 330 + i * 150;
+      const y = 310 + i * (rows.length > 3 ? 125 : 150);
       this.layer.add(label(this, 90, y, name, 40, { originX: 0 }));
       this.layer.add(button(this, W - 190, y, 220, 100, on ? 'オン' : 'オフ', () => this.toggle(key), { size: 36, fill: on ? 0xeef4fd : 0xffffff, seed: 60 + i }));
     });
@@ -38,6 +47,7 @@ export class SettingsScene extends Phaser.Scene {
   }
 
   toggle(key) {
+    if (key === 'fullscreen') { this.scale.toggleFullscreen(); return; } // 画面の大きさが変わると、この画面は組み直される
     app.save.settings[key] = !app.save.settings[key];
     if (key === 'sound') setSoundEnabled(app.save.settings.sound);
     persist();

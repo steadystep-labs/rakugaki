@@ -4,8 +4,20 @@ import { wobblyRect } from '../fx/doodle.js';
 import { sfx, unlockAudio } from '../fx/audio.js';
 
 export const FONT = 'Rakugaki, "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif';
-export const W = 720;
-export const H = 1280;
+// 画面の大きさ。縦は 720×1280 で固定。横（PC・横持ちのスマホ）は高さ 720・幅は窓に合わせる（main.js が決める）
+// W・H は今の画面の大きさ（let なので、読む側にも変更が届く）。メニュー画面は縦の座標（PAGE_W×PAGE_H）で作る
+export const PAGE_W = 720;
+export const PAGE_H = 1280;
+export let W = PAGE_W;
+export let H = PAGE_H;
+export function setScreen(w, h) { W = w; H = h; }
+export const isLandscape = () => W > H;
+
+// 窓の大きさから、ゲームの画面の大きさを決める
+export function screenSizeFor(vw, vh) {
+  if (!vw || !vh || vw <= vh) return { w: PAGE_W, h: PAGE_H };
+  return { w: Math.round(Math.min(1600, Math.max(960, (720 * vw) / vh))), h: 720 };
+}
 
 export function label(scene, x, y, str, size = 36, opts = {}) {
   const t = scene.add.text(x, y, str, {
@@ -56,9 +68,49 @@ export function button(scene, x, y, w, h, text, onTap, opts = {}) {
   return c;
 }
 
-// 方眼ノートの背景（画面に固定）
+// 方眼ノートの背景（画面に固定）。横の画面では、まわりの方眼（style.css）がそのまま見えるので隠す
 export function paper(scene) {
-  return scene.add.tileSprite(W / 2, H / 2, W, H, 'grid').setScrollFactor(0).setDepth(-10);
+  const t = scene.add.tileSprite(PAGE_W / 2, PAGE_H / 2, PAGE_W, PAGE_H, 'grid').setScrollFactor(0).setDepth(-10);
+  scene.paperObj = t;
+  return t;
+}
+
+// メニュー画面の並べ方。画面は縦の座標（720×1280）で作り、横のときだけ、縦の帯を左右の列に並べて映す。
+// columns：列ごとの帯の一覧。例 [[[0, 640]], [[660, 1280]]] → 左の列に y0〜640、右の列に y660〜1280
+// 列の中で帯は上から順に積む。列の高さが画面に入らなければ縮める（縦の画面では何もしない）
+export function pageLayout(scene, columns, opts = {}) {
+  if (opts.base) scene.basePage = columns;
+  for (const cam of scene.pageCams || []) scene.cameras.remove(cam);
+  scene.pageCams = [];
+  const main = scene.cameras.main;
+  if (!isLandscape()) {
+    main.setViewport(0, 0, W, H).setZoom(1).setScroll(0, 0);
+    if (scene.paperObj) scene.paperObj.setVisible(true);
+    return;
+  }
+  if (scene.paperObj) scene.paperObj.setVisible(false);
+  const colW = W / columns.length;
+  columns.forEach((ranges, ci) => {
+    const total = ranges.reduce((a, [y0, y1]) => a + (y1 - y0), 0);
+    const zoom = Math.min(1, (colW - 24) / PAGE_W, (H - 24) / total);
+    const x = colW * (ci + 0.5) - (PAGE_W * zoom) / 2;
+    let y = (H - total * zoom) / 2;
+    ranges.forEach(([y0, y1], ri) => {
+      const vh = (y1 - y0) * zoom;
+      const cam = ci === 0 && ri === 0 ? main : scene.cameras.add();
+      cam.setViewport(Math.round(x), Math.round(y), Math.ceil(PAGE_W * zoom), Math.ceil(vh)).setZoom(zoom);
+      cam.centerOn(PAGE_W / 2, (y0 + y1) / 2);
+      if (cam !== main) scene.pageCams.push(cam);
+      if (opts.fade) cam.fadeIn(160, 253, 254, 255);
+      y += vh;
+    });
+  });
+}
+
+// 上に重ねる画面（パネル）を開いている間だけ、並べ方を変える。閉じたら元にもどす
+export function overlayLayout(scene, container, columns) {
+  pageLayout(scene, columns);
+  container.once('destroy', () => { if (scene.sys.isActive()) pageLayout(scene, scene.basePage || [[[0, PAGE_H]]]); });
 }
 
 // 手描きの横線（見出しの下線など）
@@ -82,6 +134,7 @@ export function pin(obj) {
 }
 
 export function fadeTo(scene, key, data) {
+  for (const cam of scene.cameras.cameras) if (cam !== scene.cameras.main) cam.fadeOut(160, 253, 254, 255);
   scene.cameras.main.fadeOut(160, 253, 254, 255);
   scene.cameras.main.once('camerafadeoutcomplete', () => scene.scene.start(key, data));
 }

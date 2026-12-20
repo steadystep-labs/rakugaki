@@ -1,5 +1,5 @@
 import * as Phaser from '../../vendor/phaser.esm.min.js';
-import { label, button, paper, underline, fadeTo, W } from '../ui/ui.js';
+import { label, button, paper, underline, fadeTo, pageLayout, PAGE_W as W } from '../ui/ui.js';
 import { META_UPGRADES } from '../content/meta.js';
 import { app, persist } from '../state.js';
 import { sfx } from '../fx/audio.js';
@@ -18,6 +18,8 @@ export class ShopScene extends Phaser.Scene {
     this.rows = this.add.container(0, 0);
     this.drawRows();
     button(this, W / 2, 1170, 380, 100, 'もどる', () => fadeTo(this, 'Title'), { size: 36 });
+    // 横の画面：左に見出し・インク・もどる、右に強化の一覧
+    pageLayout(this, [[[0, 360], [1110, 1230]], [[360, 1070]]], { base: true, fade: true });
   }
 
   drawRows() {

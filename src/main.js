@@ -7,16 +7,19 @@ import { ShopScene } from './scenes/ShopScene.js';
 import { NoteScene } from './scenes/NoteScene.js';
 import { SettingsScene } from './scenes/SettingsScene.js';
 import { installTestHooks } from './test/hooks.js';
+import { W, setScreen, screenSizeFor } from './ui/ui.js';
 
 // 画面の外（ゲームのまわりの余白）にドラッグしても操作が切れないよう、入力は #game 全体で受け取る
 const host = document.getElementById('game');
+const first = screenSizeFor(host.clientWidth || window.innerWidth, host.clientHeight || window.innerHeight);
+setScreen(first.w, first.h);
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
-  width: 720,
-  height: 1280,
-  backgroundColor: '#FDFEFF',
+  width: first.w,
+  height: first.h,
+  transparent: true, // 横の画面では、まわりの方眼（style.css）をそのまま見せる
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   render: { antialias: true },
   input: { activePointers: 3, mouse: { target: host }, touch: { target: host } },
@@ -29,7 +32,7 @@ const game = new Phaser.Game({
 const fitPaper = () => {
   const rect = game.canvas?.getBoundingClientRect();
   if (!rect || !rect.width) return;
-  const cell = (48 * rect.width) / 720;
+  const cell = (48 * rect.width) / W;
   host.style.setProperty('--cell', `${cell}px`);
   host.style.setProperty('--line', `${Math.max(1, cell / 24)}px`);
   host.style.setProperty('--thin', `${Math.max(0.5, cell / 48)}px`);
@@ -38,6 +41,25 @@ const fitPaper = () => {
 };
 game.events.once('ready', fitPaper);
 game.scale.on('resize', fitPaper);
-window.addEventListener('resize', () => requestAnimationFrame(fitPaper));
+
+// 窓の大きさ・スマホの向きが変わったら、画面の大きさを決め直して、いま出ている画面を組み直す
+let resizeTimer = 0;
+const onWindowResize = () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    const next = screenSizeFor(host.clientWidth, host.clientHeight);
+    if (next.w !== game.scale.width || next.h !== game.scale.height) {
+      setScreen(next.w, next.h);
+      game.scale.setGameSize(next.w, next.h);
+      for (const scene of game.scene.getScenes(true)) {
+        if (typeof scene.relayout === 'function') scene.relayout();
+        else scene.scene.restart(scene.sys.settings.data);
+      }
+    }
+    requestAnimationFrame(fitPaper);
+  }, 120);
+};
+window.addEventListener('resize', onWindowResize);
+window.addEventListener('orientationchange', onWindowResize);
 
 installTestHooks(game);

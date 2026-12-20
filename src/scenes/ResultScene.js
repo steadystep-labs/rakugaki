@@ -1,5 +1,5 @@
 import * as Phaser from '../../vendor/phaser.esm.min.js';
-import { label, button, paper, underline, fadeTo, W, H } from '../ui/ui.js';
+import { label, button, paper, underline, fadeTo, pageLayout, overlayLayout, PAGE_W as W, PAGE_H as H } from '../ui/ui.js';
 import { app, anomalyName } from '../state.js';
 import { buildShareText, xIntentUrl, shareWithImage, formatTime, AFTER_CLEAR_CHOICES, buildAfterClearText, GAME_URL } from '../core/share.js';
 import { PALETTE } from '../content/colors.js';
@@ -57,6 +57,8 @@ export class ResultScene extends Phaser.Scene {
     button(this, W / 2, top + 130, 190, 96, 'あした足す', () => openRequestPanel(this), { size: 30, fill: 0xfff6c7, seed: 141 });
     button(this, W / 2 + 205, top + 130, 190, 96, 'タイトルへ', () => fadeTo(this, 'Title'), { size: 30 });
     this.toast = label(this, W / 2, Math.min(1240, top + 215), '', 26, { color: '#5A5F69' });
+    // 横の画面：左に結果、右にボタン
+    pageLayout(this, [[[0, 820]], [[820, 1260]]], { base: true, fade: true });
   }
 
   askAfterClear() {
@@ -78,6 +80,7 @@ export class ResultScene extends Phaser.Scene {
     });
     c.add(status);
     c.add(button(this, W / 2, 1160, 320, 90, 'とじる', () => c.destroy(), { size: 32, seed: 99 }));
+    overlayLayout(this, c, [[[0, 440]], [[440, 1220]]]);
   }
 
   again(result) {

@@ -1,7 +1,7 @@
 // 「あしたのゲームに足すものを送る」パネル。タイトルと結果画面から開く。
 // 送るかどうかはプレイヤーが決める（Xの投稿画面を開くだけ。ゲームは何も集めない・送らない）。
 
-import { label, button, W, H } from './ui.js';
+import { label, button, overlayLayout, PAGE_W as W, PAGE_H as H } from './ui.js';
 import { PALETTE } from '../content/colors.js';
 import { REQUEST_KINDS, buildRequestText, xIntentUrl } from '../core/share.js';
 
@@ -28,5 +28,7 @@ export function openRequestPanel(scene) {
   });
   c.add(status);
   c.add(button(scene, W / 2, 1160, 320, 90, 'とじる', () => c.destroy(), { size: 32, seed: 129 }));
+  // 横の画面：左に見出しと説明、右に送るボタン
+  overlayLayout(scene, c, [[[0, 430]], [[430, 1220]]]);
   return c;
 }

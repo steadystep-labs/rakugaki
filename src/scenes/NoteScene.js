@@ -1,5 +1,5 @@
 import * as Phaser from '../../vendor/phaser.esm.min.js';
-import { label, button, paper, underline, fadeTo, W } from '../ui/ui.js';
+import { label, button, paper, underline, fadeTo, pageLayout, PAGE_W as W } from '../ui/ui.js';
 import { CHRONICLE, VOICES, LORE, CURRENT_DAY } from '../content/chronicle.js';
 import { COLORS } from '../content/colors.js';
 import { wobblyRect } from '../fx/doodle.js';
@@ -37,6 +37,7 @@ export class NoteScene extends Phaser.Scene {
 
     // 白紙の扉
     y += 20;
+    const split = y - 30; // 横の画面ではここで左右の列に分ける
     label(this, 60, y, '白紙の扉', 32, { originX: 0, color: '#5A5F69' });
     const g = this.add.graphics();
     wobblyRect(g, 60, y + 40, 170, 250, { fill: 0xffffff, width: 5, seed: 77 });
@@ -60,5 +61,7 @@ export class NoteScene extends Phaser.Scene {
     });
 
     button(this, W / 2, 1200, 380, 96, 'もどる', () => fadeTo(this, 'Title'), { size: 36 });
+    // 横の画面：左に年表、右に白紙の扉・かけら・もどる
+    pageLayout(this, [[[0, split]], [[split, 1260]]], { base: true, fade: true });
   }
 }

@@ -199,24 +199,73 @@ try {
   await waitScene(pc, 'Title');
   await pc.waitForTimeout(400);
   await pc.screenshot({ path: join(OUT, '11_pc_title.png') });
-  // 画面の外（まわりの余白）までドラッグしても操作が切れない
-  await pc.evaluate(() => window.__test.start('free', 7));
-  await waitScene(pc, 'Game');
-  const cb = await pc.locator('canvas').boundingBox();
+  // PCは窓いっぱいの横長になる
+  const pcBox = await pc.locator('canvas').boundingBox();
+  check(Math.round(pcBox.width) === 1280 && Math.round(pcBox.height) === 800, `PC：窓いっぱいの横長で表示される（${Math.round(pcBox.width)}×${Math.round(pcBox.height)}）`);
+
+  // 画面の外（まわりの余白）までドラッグしても操作が切れない（とても横長の窓は、まわりに余白が出る）
+  const wide = await newPage({ width: 2200, height: 800 });
+  await wide.goto(`${BASE}/?test=1`);
+  await waitScene(wide, 'Title');
+  await wide.evaluate(() => window.__test.start('free', 7));
+  await waitScene(wide, 'Game');
+  const cb = await wide.locator('canvas').boundingBox();
+  check(cb.x > 100, `とても横長の窓では、まわりに余白が出る（左 ${Math.round(cb.x)}px）`);
   const pcx = cb.x + cb.width / 2, pcy = cb.y + cb.height * 0.6;
-  await pc.mouse.move(pcx, pcy);
-  await pc.mouse.down();
-  await pc.mouse.move(cb.x - 200, pcy, { steps: 10 });
-  const joyOut = await pc.evaluate(() => window.__test.joy());
-  await pc.mouse.move(cb.x - 200, pcy - 300, { steps: 6 });
-  const joyOut2 = await pc.evaluate(() => window.__test.joy());
-  await pc.screenshot({ path: join(OUT, '11b_pc_drag_outside.png') });
-  await pc.mouse.up();
-  const joyUp = await pc.evaluate(() => window.__test.joy());
+  await wide.mouse.move(pcx, pcy);
+  await wide.mouse.down();
+  await wide.mouse.move(cb.x - 200, pcy, { steps: 10 });
+  const joyOut = await wide.evaluate(() => window.__test.joy());
+  await wide.mouse.move(cb.x - 200, pcy - 300, { steps: 6 });
+  const joyOut2 = await wide.evaluate(() => window.__test.joy());
+  await wide.screenshot({ path: join(OUT, '11b_pc_drag_outside.png') });
+  await wide.mouse.up();
+  const joyUp = await wide.evaluate(() => window.__test.joy());
   check(joyOut && joyOut.id !== null && joyOut.x < -0.9, `PC：画面の外まで引っぱっても左へ進む（x=${joyOut?.x?.toFixed(2)}）`);
   check(joyOut2 && joyOut2.y < -0.3, `PC：画面の外で向きを変えても追いかける（y=${joyOut2?.y?.toFixed(2)}）`);
   check(joyUp && joyUp.id === null, 'PC：画面の外で離すとスティックが消える');
+  check(wide.errors.length === 0, `とても横長の窓でもエラーがない${wide.errors.length ? '：' + wide.errors.slice(0, 3).join(' / ') : ''}`);
+
   check(pc.errors.length === 0, `PCでもエラーがない${pc.errors.length ? '：' + pc.errors.slice(0, 3).join(' / ') : ''}`);
+
+  // ---------- スマホ横・回転 ----------
+  const land = await newPage({ width: 844, height: 390 }, { isMobile: true, hasTouch: true });
+  await land.goto(`${BASE}/?test=1&date=2026-10-13`);
+  await waitScene(land, 'Title');
+  await land.waitForTimeout(400);
+  await land.screenshot({ path: join(OUT, '17_land_title.png') });
+  const landSize = await land.evaluate(() => [window.__gameScene ? 0 : 1, document.querySelector('canvas').width, document.querySelector('canvas').height]);
+  check(landSize[1] > landSize[2], `スマホ横：横長の画面になる（${landSize[1]}×${landSize[2]}）`);
+  await land.evaluate(() => window.__test.start('free', 3));
+  await waitScene(land, 'Game');
+  let landLv = false;
+  for (let i = 0; i < 120 && !landLv; i++) {
+    const st = JSON.parse(await land.evaluate((a) => { window.__test.input(Math.cos(a) * 0.85, Math.sin(a) * 0.85); window.advanceTime(400); return window.render_game_to_text(); }, i * 0.07));
+    if (st.status === 'levelup') landLv = true;
+  }
+  await land.waitForTimeout(400);
+  await land.screenshot({ path: join(OUT, '18_land_levelup.png') });
+  const landUi = JSON.parse(await land.evaluate(() => window.render_game_to_text())).ui;
+  check(landLv && landUi.levelUpOpen, 'スマホ横：レベルアップの選択画面が開く');
+  await land.evaluate(() => window.__test.choose(0));
+  // 遊んでいる途中で縦に回す → 組み直して、そのまま続けられる
+  await land.setViewportSize({ width: 390, height: 844 });
+  await land.waitForTimeout(600);
+  const rot = await land.evaluate(() => { const c = document.querySelector('canvas'); return [c.width, c.height, window.__test.scene()]; });
+  check(rot[0] === 720 && rot[1] === 1280 && rot[2] === 'Game', `回すと縦の画面に組み直される（${rot[0]}×${rot[1]}・${rot[2]}）`);
+  for (let i = 0; i < 10; i++) await land.evaluate(() => { window.__test.input(-0.5, 0.5); window.advanceTime(400); const st = JSON.parse(window.render_game_to_text()); if (st.status === 'levelup') window.__test.choose(0); });
+  await land.screenshot({ path: join(OUT, '19_rotated_game.png') });
+  // もう一度横にして、結果画面・タイトルへ
+  await land.setViewportSize({ width: 844, height: 390 });
+  await land.waitForTimeout(600);
+  await land.evaluate(() => window.__test.finish('dead'));
+  await waitScene(land, 'Result');
+  await land.waitForTimeout(500);
+  await land.screenshot({ path: join(OUT, '20_land_result.png') });
+  await land.setViewportSize({ width: 390, height: 844 });
+  await land.waitForTimeout(600);
+  check(await land.evaluate(() => window.__test.scene()) === 'Result', '結果画面で回しても結果画面のまま');
+  check(land.errors.length === 0, `スマホ横・回転でもエラーがない${land.errors.length ? '：' + land.errors.slice(0, 3).join(' / ') : ''}`);
 
   // ---------- 実際のタップ操作（テスト用の差し込み口を使わない） ----------
   const real = await newPage({ width: 390, height: 844 }, { isMobile: true, hasTouch: true });

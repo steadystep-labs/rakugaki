@@ -10,7 +10,7 @@ import { recordRun } from '../core/save.js';
 import { formatTime } from '../core/share.js';
 import { sfx, unlockAudio } from '../fx/audio.js';
 import { wobblyRect, ATLAS } from '../fx/doodle.js';
-import { label, button, fadeTo, pin, W, H } from '../ui/ui.js';
+import { label, button, fadeTo, pin, W, H, isLandscape } from '../ui/ui.js';
 
 const DAY_COLOR = COLORS.blue.hex;
 const ICONS = { pencil: 'pencilShot', ruler: 'rulerIcon', compass: 'needle', plane: 'plane', crayonBlue: 'crayon', stampGreen: 'stampIcon', tack: 'pencilShot' };
@@ -27,7 +27,7 @@ export class GameScene extends Phaser.Scene {
   create() {
     const { mode, seed, anomaly } = this.runData;
     countGameStart(mode, app.save.stats.runs);
-    this.sim = createSim({ seed, mode, anomaly, meta: app.save.meta });
+    this.sim = createSim({ seed, mode, anomaly, meta: app.save.meta, view: { w: W, h: H } });
     this.s = this.sim.state;
     this.acc = 0;
     this.hitstop = 0;
@@ -82,7 +82,7 @@ export class GameScene extends Phaser.Scene {
 
   showHowTo() {
     const touch = this.sys.game.device.input.touch;
-    const c = this.add.container(W / 2, H - 300).setDepth(105);
+    const c = this.add.container(W / 2, H - (isLandscape() ? 190 : 300)).setDepth(105);
     const msg = touch ? '画面のどこでも指をおいて\nずらすと うごく' : 'WASD／矢印キーで うごく';
     const t = label(this, 0, 0, msg, 34, { color: '#2E3138' });
     const sub = label(this, 0, 92, 'こうげきは じどう。しずくを ひろって つよくなろう', 24, { color: '#5A5F69' });
@@ -478,7 +478,7 @@ export class GameScene extends Phaser.Scene {
 
   // まっくら：穴のあいた暗い画像を1回だけ作る（以前は巨大な円を毎フレーム描き直していて重かった）
   makeDarkness(radius) {
-    const key = `darkness_${radius}`;
+    const key = `darkness_${radius}_${W}x${H}`;
     if (!this.textures.exists(key)) {
       const w = W * 2 + 200, hh = H * 2 + 200;
       const t = this.textures.createCanvas(key, w, hh);
@@ -499,16 +499,24 @@ export class GameScene extends Phaser.Scene {
   // お知らせは1つずつ（重なると読めないので、前のものは消す）。幅に収まらなければ縮める。
   banner(text, color = '#2E3138') {
     if (this.bannerText) { this.tweens.killTweensOf(this.bannerText); this.bannerText.destroy(); }
-    const t = label(this, W / 2, 360, text, 48, { color }).setScrollFactor(0).setDepth(110).setAlpha(0);
+    const by = Math.round(H * 0.28);
+    const t = label(this, W / 2, by, text, 48, { color }).setScrollFactor(0).setDepth(110).setAlpha(0);
     const fit = Math.min(1, (W - 60) / t.width);
     t.setScale(fit * 0.6);
     this.bannerText = t;
     this.tweens.add({ targets: t, scale: fit, alpha: 1, duration: 260, ease: 'Back.Out' });
-    this.tweens.add({ targets: t, alpha: 0, y: 330, delay: 1500, duration: 400, onComplete: () => { t.destroy(); if (this.bannerText === t) this.bannerText = null; } });
+    this.tweens.add({ targets: t, alpha: 0, y: by - 30, delay: 1500, duration: 400, onComplete: () => { t.destroy(); if (this.bannerText === t) this.bannerText = null; } });
   }
 
   // ---------- 画面上の表示 ----------
   makeHud() {
+    const before = new Set(this.children.list);
+    this.buildHud();
+    // 組み直すときに消せるよう、作ったものを覚えておく
+    this.hudObjs = this.children.list.filter((o) => !before.has(o));
+  }
+
+  buildHud() {
     const d = 100;
     const backing = this.add.graphics().setScrollFactor(0).setDepth(d - 1);
     backing.fillStyle(PALETTE.paper, 0.92);
@@ -546,17 +554,31 @@ export class GameScene extends Phaser.Scene {
     const bg = this.add.graphics();
     bg.fillStyle(PALETTE.paper, 0.86); bg.fillRect(0, 0, W, H);
     c.add(bg);
-    c.add(label(this, W / 2, 250, 'レベルアップ！', 64));
-    c.add(label(this, W / 2, 322, `Lv ${this.s.hero.level}　ひとつ選んでね`, 30, { color: '#5A5F69' }));
+    const wide = isLandscape();
+    c.add(label(this, W / 2, wide ? 100 : 250, 'レベルアップ！', 64));
+    c.add(label(this, W / 2, wide ? 170 : 322, `Lv ${this.s.hero.level}　ひとつ選んでね`, 30, { color: '#5A5F69' }));
     this.cards = [];
     this.s.choices.forEach((ch, i) => {
       const info = this.describe(ch);
-      const y = 500 + i * 215;
-      const card = button(this, W / 2, y, 620, 188, '', (p) => this.pick(i, p), { fill: 0xfff6c7, seed: 31 + i * 5, fireOnDown: true });
-      card.add(this.add.image(-238, 0, ATLAS, `${info.icon}_0`).setScale(info.iconScale));
-      card.add(label(this, -170, -42, info.name, 40, { originX: 0 }));
-      card.add(label(this, 270, -42, info.tag, 28, { originX: 1, color: info.tag === 'NEW' ? '#2F6FE4' : '#5A5F69' }));
-      card.add(label(this, -170, 22, info.desc, 26, { originX: 0, color: '#3B3F47', wrap: 430, align: 'left' }));
+      let card;
+      if (wide) {
+        // 横の画面：カードを横に3枚ならべる
+        const n = this.s.choices.length;
+        const cw = Math.min(380, (W - 80 - (n - 1) * 30) / n), chh = 360;
+        const x = W / 2 + (i - (n - 1) / 2) * (cw + 30);
+        card = button(this, x, 440, cw, chh, '', (p) => this.pick(i, p), { fill: 0xfff6c7, seed: 31 + i * 5, fireOnDown: true });
+        card.add(this.add.image(0, -100, ATLAS, `${info.icon}_0`).setScale(info.iconScale));
+        card.add(label(this, 0, -10, info.name, 40));
+        card.add(label(this, cw / 2 - 18, -chh / 2 + 30, info.tag, 28, { originX: 1, color: info.tag === 'NEW' ? '#2F6FE4' : '#5A5F69' }));
+        card.add(label(this, 0, 50, info.desc, 26, { originY: 0, color: '#3B3F47', wrap: cw - 50 }));
+      } else {
+        const y = 500 + i * 215;
+        card = button(this, W / 2, y, 620, 188, '', (p) => this.pick(i, p), { fill: 0xfff6c7, seed: 31 + i * 5, fireOnDown: true });
+        card.add(this.add.image(-238, 0, ATLAS, `${info.icon}_0`).setScale(info.iconScale));
+        card.add(label(this, -170, -42, info.name, 40, { originX: 0 }));
+        card.add(label(this, 270, -42, info.tag, 28, { originX: 1, color: info.tag === 'NEW' ? '#2F6FE4' : '#5A5F69' }));
+        card.add(label(this, -170, 22, info.desc, 26, { originX: 0, color: '#3B3F47', wrap: 430, align: 'left' }));
+      }
       card.setScale(0.7).setAlpha(0);
       card.zone.disableInteractive();
       this.tweens.add({ targets: card, scale: 1, alpha: 1, duration: 220, delay: 60 * i, ease: 'Back.Out' });
@@ -597,6 +619,25 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
+  // ---------- 画面の大きさが変わったとき（スマホを回した・窓の大きさを変えた・全画面） ----------
+  relayout() {
+    this.sim.setView(W, H);
+    this.cameras.main.setViewport(0, 0, W, H);
+    this.cameras.main.centerOn(this.camX, this.camY);
+    this.grid.setPosition(W / 2, H / 2).setSize(W + 64, H + 64);
+    for (const o of this.hudObjs || []) o.destroy();
+    this.makeHud();
+    if (this.edge) { this.edge.destroy(); this.edge = null; }
+    if (this.dark) { this.dark.destroy(); this.dark = null; this.makeDarkness(this.s.amods.darkness); }
+    if (this.howTo) this.howTo.setPosition(W / 2, H - (isLandscape() ? 190 : 300));
+    this.resetJoystick();
+    if (this.levelUpOpen) { this.levelUpLayer.destroy(); this.cards = []; this.openLevelUp(); }
+    else if (this.paused) { this.pauseLayer.destroy(); this.paused = false; this.togglePause(); }
+    else if (!this.ended && !app.test && this.s.status === 'playing') this.togglePause(); // 回した直後は指が離れるので、一時停止にする
+    this.updateHud();
+    this.renderFrame(0);
+  }
+
   // ---------- 一時停止 ----------
   onHidden() { if (!this.paused && !this.ended && !app.test) this.togglePause(); }
 
@@ -609,9 +650,16 @@ export class GameScene extends Phaser.Scene {
     const bg = this.add.graphics();
     bg.fillStyle(PALETTE.paper, 0.9); bg.fillRect(0, 0, W, H);
     c.add(bg);
-    c.add(label(this, W / 2, 420, 'ひとやすみ', 64));
-    c.add(button(this, W / 2, 620, 440, 120, 'つづける', () => this.togglePause(), { size: 42 }));
-    c.add(button(this, W / 2, 780, 440, 110, 'やめてタイトルへ', () => { this.togglePause(); this.sim.finish('dead'); }, { size: 34 }));
+    const wide = isLandscape();
+    const top = wide ? 150 : 420, y0 = wide ? 300 : 620, gap = wide ? 135 : 160;
+    c.add(label(this, W / 2, top, 'ひとやすみ', 64));
+    c.add(button(this, W / 2, y0, 440, 110, 'つづける', () => this.togglePause(), { size: 42 }));
+    c.add(button(this, W / 2, y0 + gap, 440, 110, 'やめてタイトルへ', () => { this.togglePause(); this.sim.finish('dead'); }, { size: 34 }));
+    // 全画面（ブラウザの全画面機能。使えない端末＝iPhoneのSafariなどでは出さない）
+    if (this.scale.fullscreen.available) {
+      const full = this.scale.isFullscreen;
+      c.add(button(this, W / 2, y0 + gap * 2, 440, 110, full ? '全画面をやめる' : '全画面にする', () => { this.scale.toggleFullscreen(); this.togglePause(); }, { size: 34, seed: 211 }));
+    }
     pin(c);
     this.pauseLayer = c;
   }

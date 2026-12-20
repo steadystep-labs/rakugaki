@@ -6,6 +6,9 @@ import { countPageview } from '../core/count.js';
 export class BootScene extends Phaser.Scene {
   constructor() { super('Boot'); }
 
+  // 読み込み中に窓の大きさが変わっても、やり直さない（数え直し・作り直しになるため）
+  relayout() {}
+
   create() {
     initApp();
     countPageview();

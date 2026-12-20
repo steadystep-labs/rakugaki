@@ -1,5 +1,5 @@
 import * as Phaser from '../../vendor/phaser.esm.min.js';
-import { label, button, paper, underline, fadeTo, W, H } from '../ui/ui.js';
+import { label, button, paper, underline, fadeTo, pageLayout, PAGE_W as W, PAGE_H as H } from '../ui/ui.js';
 import { createBoil } from '../fx/boil.js';
 import { app, anomalyName, playedDailyToday, refreshDate } from '../state.js';
 import { dailySeed } from '../core/rng.js';
@@ -45,6 +45,8 @@ export class TitleScene extends Phaser.Scene {
 
     button(this, W / 2, 1190, 540, 76, 'あしたのゲームに足すものを送る', () => openRequestPanel(this), { size: 28, fill: 0xfff6c7, seed: 140 });
     label(this, W / 2, H - 28, 'このゲームは個人情報を集めません', 20, { color: '#8A8F98' });
+    // 横の画面：左に題名と勇者、右にボタン
+    pageLayout(this, [[[0, 640]], [[650, 1280]]], { base: true, fade: true });
   }
 
   startRun(mode) {

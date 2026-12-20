@@ -26,8 +26,10 @@ export function xpForLevel(level) {
   return Math.round(base * (level > 12 ? 1 + (level - 12) * 0.15 : 1));
 }
 
-export function createSim({ seed = 1, mode = 'free', anomaly = null, meta = {}, collectEvents = true } = {}) {
+export function createSim({ seed = 1, mode = 'free', anomaly = null, meta = {}, collectEvents = true, view = null } = {}) {
   const rng = createRng(seed);
+  // 見えている画面の大きさ（敵が出る縁・遠いものを片づける距離に使う）。横の画面では広くなる
+  let viewW = view?.w ?? VIEW_W, viewH = view?.h ?? VIEW_H;
   const amods = Object.assign(
     { enemyRadiusMul: 1, enemySpeedMul: 1, enemyHpMul: 1, xpMul: 1, timeScale: 1, darkness: 0 },
     anomaly && ANOMALIES[anomaly] ? ANOMALIES[anomaly].mods : {},
@@ -116,7 +118,7 @@ export function createSim({ seed = 1, mode = 'free', anomaly = null, meta = {}, 
 
   // 画面のすぐ外側（四角形の縁）に出す。円だと縦長の画面の左右で遠すぎて、画面がスカスカになるため。
   function edgePoint(a, margin) {
-    const hw = VIEW_W / 2 + margin, hh = VIEW_H / 2 + margin;
+    const hw = viewW / 2 + margin, hh = viewH / 2 + margin;
     const c = Math.cos(a), sn = Math.sin(a);
     const t = Math.min(hw / Math.max(1e-6, Math.abs(c)), hh / Math.max(1e-6, Math.abs(sn)));
     return { x: s.hero.x + c * t, y: s.hero.y + sn * t };
@@ -589,7 +591,7 @@ export function createSim({ seed = 1, mode = 'free', anomaly = null, meta = {}, 
       const decay = Math.exp(-9 * dt);
       e.kx *= decay; e.ky *= decay;
       // 遠すぎる敵は前方に回り込ませる（圧を保つ）
-      if (Math.abs(e.x - h.x) > VIEW_W / 2 + 420 || Math.abs(e.y - h.y) > VIEW_H / 2 + 420) {
+      if (Math.abs(e.x - h.x) > viewW / 2 + 420 || Math.abs(e.y - h.y) > viewH / 2 + 420) {
         const p = edgePoint(Math.atan2(h.fy, h.fx) + rng.range(-1.2, 1.2), 50);
         e.x = p.x; e.y = p.y;
       }
@@ -661,7 +663,7 @@ export function createSim({ seed = 1, mode = 'free', anomaly = null, meta = {}, 
     const pr = PICKUP_BASE * s.mods.pickupMul;
     let gained = 0;
     for (const d of s.drops) {
-      if (d.kind === 'xp' && (Math.abs(d.x - h.x) > VIEW_W + 300 || Math.abs(d.y - h.y) > VIEW_H)) {
+      if (d.kind === 'xp' && (Math.abs(d.x - h.x) > viewW + 300 || Math.abs(d.y - h.y) > viewH)) {
         s.xpBank += d.value;
         d.taken = true;
         continue;
@@ -750,5 +752,5 @@ export function createSim({ seed = 1, mode = 'free', anomaly = null, meta = {}, 
     });
   }
 
-  return { state: s, step, choose, drainEvents, toText, finish: (st) => finish(st) };
+  return { state: s, step, choose, drainEvents, toText, finish: (st) => finish(st), setView: (w, h) => { viewW = w; viewH = h; } };
 }
