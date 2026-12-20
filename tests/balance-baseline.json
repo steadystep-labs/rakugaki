@@ -24,26 +24,26 @@
       "lateHeal": 0
     },
     "flee": {
-      "medianTime": 305.5,
-      "clearRate": 30,
+      "medianTime": 303.6,
+      "clearRate": 0,
       "medianLevel": 13.5,
       "medianFirstLevelUp": 4.2,
-      "medianKills": 690,
-      "medianInk": 37.5,
+      "medianKills": 531.5,
+      "medianInk": 30.5,
       "lateLevelUps": 2,
       "hpAtBossPct": 24,
       "lateHeal": 0
     },
     "flee+meta": {
-      "medianTime": 349.6,
-      "clearRate": 93.3,
-      "medianLevel": 21,
+      "medianTime": 389.6,
+      "clearRate": 43.3,
+      "medianLevel": 23.5,
       "medianFirstLevelUp": 3.3,
-      "medianKills": 1633.5,
-      "medianInk": 144.5,
+      "medianKills": 2240.5,
+      "medianInk": 160,
       "lateLevelUps": 2,
       "hpAtBossPct": 82,
-      "lateHeal": 36
+      "lateHeal": 88
     },
     "clumsy": {
       "medianTime": 232.2,
@@ -58,7 +58,7 @@
     },
     "clumsy+mid": {
       "medianTime": 239.2,
-      "clearRate": 3.3,
+      "clearRate": 0,
       "medianLevel": 14,
       "medianFirstLevelUp": 4.1,
       "medianKills": 641,
@@ -68,15 +68,15 @@
       "lateHeal": 0
     },
     "clumsy+meta": {
-      "medianTime": 316.1,
-      "clearRate": 53.3,
-      "medianLevel": 20,
+      "medianTime": 316.8,
+      "clearRate": 10,
+      "medianLevel": 21,
       "medianFirstLevelUp": 3.9,
-      "medianKills": 1640,
-      "medianInk": 124.5,
+      "medianKills": 1860.5,
+      "medianInk": 105.5,
       "lateLevelUps": 2,
       "hpAtBossPct": 34,
-      "lateHeal": 106
+      "lateHeal": 118
     }
   }
 }

@@ -83,7 +83,7 @@ export class GameScene extends Phaser.Scene {
   showHowTo() {
     const touch = this.sys.game.device.input.touch;
     const c = this.add.container(W / 2, H - (isLandscape() ? 190 : 300)).setDepth(105);
-    const msg = touch ? '画面のどこでも指をおいて\nずらすと うごく' : 'WASD／矢印キーで うごく';
+    const msg = touch ? '画面のどこでも指をおいて\nずらすと うごく' : 'マウスを押した方へ うごく\n（WASD／矢印キーでも）';
     const t = label(this, 0, 0, msg, 34, { color: '#2E3138' });
     const sub = label(this, 0, 92, 'こうげきは じどう。しずくを ひろって つよくなろう', 24, { color: '#5A5F69' });
     c.add([t, sub]);
@@ -117,12 +117,11 @@ export class GameScene extends Phaser.Scene {
       if (this.levelUpOpen || this.paused || this.ended) return;
       if (isLandscape() ? p.y < 90 && p.x > W - 100 : p.y < 150 && p.x > W - 140) return; // 一時停止ボタンの上
       if (this.joy.id !== null) return;
-      this.joy = { id: p.id, ox: p.x, oy: p.y, x: 0, y: 0 };
-      this.joyRing.setPosition(p.x, p.y).setVisible(true);
-      this.joyKnob.setPosition(p.x, p.y).setVisible(true);
+      this.grabPointer(p);
     });
     this.input.on('pointermove', (p) => {
       if (p.id !== this.joy.id) return;
+      if (this.joy.mouse) { this.aimAtPointer(p); return; }
       const dx = p.x - this.joy.ox, dy = p.y - this.joy.oy;
       const d = Math.hypot(dx, dy), max = 70;
       const k = d > max ? max / d : 1;
@@ -146,6 +145,23 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
+  // マウスは「押している間、カーソルの方へ歩く」。スティック式だと手が大きく動くぶん中心がずれていくため
+  grabPointer(p) {
+    const mouse = !p.wasTouch && p.pointerType !== 'touch' && p.id !== 99;
+    this.joy = { id: p.id, ox: p.x, oy: p.y, x: 0, y: 0, mouse, pointer: mouse ? p : null };
+    if (mouse) { this.aimAtPointer(p); return; }
+    this.joyRing.setPosition(p.x, p.y).setVisible(true);
+    this.joyKnob.setPosition(p.x, p.y).setVisible(true);
+  }
+
+  aimAtPointer(p) {
+    const wp = this.cameras.main.getWorldPoint(p.x, p.y), h = this.s.hero;
+    const dx = wp.x - h.x, dy = wp.y - h.y, d = Math.hypot(dx, dy);
+    const dead = 24, full = 150; // 勇者のすぐそばは止まる・少し離すと全速
+    const k = d <= dead ? 0 : Math.min(1, (d - dead) / (full - dead)) / d;
+    this.joy.x = dx * k; this.joy.y = dy * k;
+  }
+
   resetJoystick() {
     this.joy = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
     this.joyRing.setVisible(false);
@@ -154,6 +170,7 @@ export class GameScene extends Phaser.Scene {
 
   readInput() {
     if (app.test) return this.testInput;
+    if (this.joy.mouse && this.joy.pointer) this.aimAtPointer(this.joy.pointer); // カメラが動いてもカーソルの方へ
     let x = this.joy.x, y = this.joy.y;
     const k = this.keys;
     if (k) {
@@ -631,11 +648,7 @@ export class GameScene extends Phaser.Scene {
     this.levelUpOpen = false;
     this.cards = [];
     this.acc = 0;
-    if (pointer && pointer.isDown) {
-      this.joy = { id: pointer.id, ox: pointer.x, oy: pointer.y, x: 0, y: 0 };
-      this.joyRing.setPosition(pointer.x, pointer.y).setVisible(true);
-      this.joyKnob.setPosition(pointer.x, pointer.y).setVisible(true);
-    }
+    if (pointer && pointer.isDown) this.grabPointer(pointer);
   }
 
   // ---------- 画面の大きさが変わったとき（スマホを回した・窓の大きさを変えた・全画面） ----------

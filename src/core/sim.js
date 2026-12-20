@@ -148,7 +148,6 @@ export function createSim({ seed = 1, mode = 'free', anomaly = null, meta = {}, 
   }
 
   function targetAlive() {
-    if (s.boss) return 26;
     const t = s.t;
     return Math.min(MAX_ENEMIES - 20, 12 + t * 0.46 + Math.max(0, t - 150) * 0.12);
   }
@@ -200,11 +199,11 @@ export function createSim({ seed = 1, mode = 'free', anomaly = null, meta = {}, 
     }
     const target = targetAlive();
     if (s.enemies.length >= target) return;
-    const perSec = s.boss ? 3 : 3.2 + s.t * 0.07;
+    const perSec = 3.2 + s.t * 0.07; // ボス戦中も雑魚は湧き続ける（2026-12-20 オーナー判断）
     s.spawnAcc += perSec * dt;
     while (s.spawnAcc >= 1) {
       s.spawnAcc -= 1;
-      spawnAtRing(s.boss ? 'crumb' : pickSpawnType());
+      spawnAtRing(pickSpawnType());
     }
   }
 

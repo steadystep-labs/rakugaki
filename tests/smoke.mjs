@@ -216,7 +216,7 @@ try {
   await wide.mouse.down();
   await wide.mouse.move(cb.x - 200, pcy, { steps: 10 });
   const joyOut = await wide.evaluate(() => window.__test.joy());
-  await wide.mouse.move(cb.x - 200, pcy - 300, { steps: 6 });
+  await wide.mouse.move(cb.x - 200, cb.y + 5, { steps: 6 }); // 左の余白の上の方へ（窓の外にはイベントが来ない）
   const joyOut2 = await wide.evaluate(() => window.__test.joy());
   await wide.screenshot({ path: join(OUT, '11b_pc_drag_outside.png') });
   await wide.mouse.up();
@@ -224,6 +224,15 @@ try {
   check(joyOut && joyOut.id !== null && joyOut.x < -0.9, `PC：画面の外まで引っぱっても左へ進む（x=${joyOut?.x?.toFixed(2)}）`);
   check(joyOut2 && joyOut2.y < -0.3, `PC：画面の外で向きを変えても追いかける（y=${joyOut2?.y?.toFixed(2)}）`);
   check(joyUp && joyUp.id === null, 'PC：画面の外で離すとスティックが消える');
+  // 押したまま大きく動かしても、中心がずれない（カーソルを勇者の上に戻すと止まる）
+  const cx = cb.x + cb.width / 2, cy = cb.y + cb.height / 2;
+  await wide.mouse.move(cx + 300, cy); await wide.mouse.down();
+  await wide.mouse.move(cx + 600, cy + 250, { steps: 10 });
+  await wide.mouse.move(cx - 500, cy - 200, { steps: 10 });
+  await wide.mouse.move(cx, cy, { steps: 10 });
+  const joyBack = await wide.evaluate(() => window.__test.joy());
+  await wide.mouse.up();
+  check(joyBack && Math.hypot(joyBack.x, joyBack.y) < 0.15, `PC：大きく動かしても中心がずれない（戻すと ${Math.hypot(joyBack?.x ?? 9, joyBack?.y ?? 9).toFixed(2)}）`);
   check(wide.errors.length === 0, `とても横長の窓でもエラーがない${wide.errors.length ? '：' + wide.errors.slice(0, 3).join(' / ') : ''}`);
 
   check(pc.errors.length === 0, `PCでもエラーがない${pc.errors.length ? '：' + pc.errors.slice(0, 3).join(' / ') : ''}`);
