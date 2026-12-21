@@ -138,6 +138,7 @@ export function createSim({ seed = 1, mode = 'free', anomaly = null, meta = {}, 
     const lumpOk = countType('lump') < 12 + Math.floor(t / 60);
     if (t >= ENEMIES.runner.from) w.push(['runner', Math.min(0.8, 0.35 + (t - 45) / 300)]);
     if (t >= ENEMIES.lump.from && lumpOk) w.push(['lump', Math.min(0.22, 0.1 + (t - 90) / 800)]);
+    if (t >= ENEMIES.hop.from) w.push(['hop', Math.min(0.12, 0.05 + (t - 75) / 1000)]);
     if (t >= ENEMIES.neri.from) w.push(['neri', Math.min(0.14, 0.06 + (t - 120) / 1200)]);
     if (t >= ENEMIES.spitter.from) w.push(['spitter', Math.min(0.22, 0.08 + (t - 150) / 800)]);
     let total = 0;
@@ -568,6 +569,14 @@ export function createSim({ seed = 1, mode = 'free', anomaly = null, meta = {}, 
       let mx = 0, my = 0;
       if (def.behavior === 'chase') {
         mx = dx; my = dy;
+        if (def.hopEvery) {
+          // ためて→跳ぶ をくり返す（敵ごとに拍をずらす）
+          e.phaseT += dt;
+          const ph = (e.phaseT + e.wobble / (Math.PI * 2) * def.hopEvery) % def.hopEvery;
+          e.hopping = ph < def.hopTime;
+          const k = e.hopping ? def.hopBurst : def.hopRest;
+          mx *= k; my *= k;
+        }
       } else if (def.behavior === 'keepAway') {
         if (d < def.keepDistance - 40) { mx = -dx; my = -dy; }
         else if (d > def.keepDistance + 40) { mx = dx; my = dy; }

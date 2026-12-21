@@ -105,6 +105,19 @@ const DRAWERS = {
     jitterLine(g, rng, c - 18, c - 5, c - 12, c - 2, 0.6, 2);
     jitterLine(g, rng, c + 18, c - 5, c + 12, c - 2, 0.6, 2);
   },
+  hop(g, rng, s) {
+    // ばねのような足でぴょんと跳ぶ、まるいケシカス
+    const c = s / 2;
+    g.lineStyle(3, PALETTE.enemyLine, 1);
+    jitterLine(g, rng, c - 8, c + 9, c - 12, c + 15, 0.6, 2);
+    jitterLine(g, rng, c - 12, c + 15, c - 6, c + 18, 0.6, 2);
+    jitterLine(g, rng, c + 8, c + 9, c + 12, c + 15, 0.6, 2);
+    jitterLine(g, rng, c + 12, c + 15, c + 6, c + 18, 0.6, 2);
+    blob(g, rng, c, c - 3, 15, 13, PALETTE.enemyFill, PALETTE.enemyLine, 4, 0.14, 11);
+    g.fillStyle(INK, 1);
+    g.fillCircle(c - 5, c - 5, 2.6);
+    g.fillCircle(c + 5, c - 5, 2.6);
+  },
   boss(g, rng, s) {
     const c = s / 2;
     // 消しゴム本体
@@ -256,7 +269,7 @@ const DRAWERS = {
 };
 
 const SIZES = {
-  hero: 96, crumb: 60, runner: 72, lump: 100, spitter: 60, neri: 64, boss: 200, pencilShot: 32, plane: 40, needle: 36,
+  hero: 96, crumb: 60, runner: 72, lump: 100, spitter: 60, neri: 64, hop: 56, boss: 200, pencilShot: 32, plane: 40, needle: 36,
   enemyShot: 32, xp: 28, ink: 32, scrap: 14, splash: 20, crayon: 28, smudge: 100, joyRing: 160, joyKnob: 64,
   rulerIcon: 56, stampIcon: 56, star: 48, heart: 48,
 };

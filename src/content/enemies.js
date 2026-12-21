@@ -21,6 +21,11 @@ export const ENEMIES = {
     name: 'ねりケシカス', behavior: 'chase', radius: 22, hp: 24, speed: 70, damage: 8, xp: 2, from: 120,
     splitInto: { type: 'runner', count: 2 },
   },
+  // Day 5（くろの気まぐれ）：ためて、ぴょんと跳ぶ。止まっている間がねらいどき
+  hop: {
+    name: 'ぴょんケシカス', behavior: 'chase', radius: 16, hp: 12, speed: 82, damage: 7, xp: 1, from: 75,
+    hopEvery: 1.3, hopTime: 0.38, hopBurst: 2.5, hopRest: 0.3,
+  },
   boss: {
     name: 'おおけしごむ', behavior: 'boss', radius: 64, hp: 3600, speed: 72, damage: 22, xp: 0, from: 300,
     chargeEvery: 4.2, chargeSpeed: 520, chargeTime: 0.75, rubLife: 3.0, rubDps: 18, summonEvery: 6,

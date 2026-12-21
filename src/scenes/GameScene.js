@@ -279,6 +279,7 @@ export class GameScene extends Phaser.Scene {
         img.setRotation(e.phase === 'dizzy' ? Math.sin(now * 0.03) * 0.15 : e.phase === 'charge' ? Math.atan2(e.cdy, e.cdx) * 0.1 : 0);
         if (e.phase === 'telegraph') sc *= 1 + Math.sin(now * 0.05) * 0.06;
       } else img.setRotation(Math.sin(now * 0.006 + e.wobble) * 0.18);
+      if (e.type === 'hop') sc *= e.hopping ? 1.12 : 0.92;
       img.setScale(sc * VIS);
       this.tintAs(img, e.flash > 0 ? (e.type === 'boss' ? 'bossHit' : 'hit')
         : e.type === 'boss' && e.phase === 'telegraph' && Math.floor(now / 90) % 2 === 0 ? 'warn'
