@@ -42,18 +42,23 @@ const rate = lateKills ? lateDropsNearKills / lateKills : 0;
 check(lateKills > 100 && rate > 0.95, `終盤（200秒〜）でも倒した場所にしずくが出る（${lateDropsNearKills}/${lateKills}、しずくの最大数 ${maxDrops}）`);
 
 // 2b. しずくは出てすぐ吸われない（見える時間がある）
-let lifetimes = []; const born = new Map();
-run(21, 260, {
-  invincible: true,
-  onStep: (s) => {
-    if (s.t < 200) return;
-    const ids = new Set();
-    for (const d of s.drops) if (d.kind === 'xp') { ids.add(d.id); if (!born.has(d.id)) born.set(d.id, s.t); }
-    for (const [id, t0] of born) if (!ids.has(id)) { lifetimes.push(s.t - t0); born.delete(id); }
-  },
+// 1本のシードだと Node の版による計算のわずかな差で展開が変わり、割合が大きく揺れるため、複数シードの平均で見る
+const INSTANT_SEEDS = [21, 22, 23, 24, 25, 26, 27, 28];
+const instantRates = INSTANT_SEEDS.map((seed) => {
+  const lifetimes = [], born = new Map();
+  run(seed, 260, {
+    invincible: true,
+    onStep: (s) => {
+      if (s.t < 200) return;
+      const ids = new Set();
+      for (const d of s.drops) if (d.kind === 'xp') { ids.add(d.id); if (!born.has(d.id)) born.set(d.id, s.t); }
+      for (const [id, t0] of born) if (!ids.has(id)) { lifetimes.push(s.t - t0); born.delete(id); }
+    },
+  });
+  return { n: lifetimes.length, rate: lifetimes.filter((x) => x < 0.2).length / Math.max(1, lifetimes.length) };
 });
-const instant = lifetimes.filter((x) => x < 0.2).length / Math.max(1, lifetimes.length);
-check(lifetimes.length > 50 && instant < 0.1, `終盤のしずくが出た瞬間に吸われない（0.2秒未満で消えた割合 ${(instant * 100).toFixed(0)}%、10%未満）`);
+const instant = instantRates.reduce((sum, r) => sum + r.rate, 0) / instantRates.length;
+check(instantRates.every((r) => r.n > 50) && instant < 0.1, `終盤のしずくが出た瞬間に吸われない（0.2秒未満で消えた割合 平均${(instant * 100).toFixed(1)}%、10%未満。シードごと ${instantRates.map((r) => (r.rate * 100).toFixed(0)).join('/')}%）`);
 
 // 3. 最初のレベルアップは10秒以内（動かなくても）
 let firstLv = null;
