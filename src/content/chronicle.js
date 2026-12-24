@@ -2,7 +2,7 @@
 // by は要望者の表記（XのID、または「くろ」「名もなき絵描き」）。
 // 要望の原文はここに書かない（くろが書き直した文章だけ）。
 
-export const CURRENT_DAY = 5;
+export const CURRENT_DAY = 6;
 
 export const CHRONICLE = [
   {
@@ -58,6 +58,15 @@ export const CHRONICLE = [
     by: 'くろ',
     color: 'black',
     adds: ['ぴょんケシカス'],
+  },
+  {
+    day: 6,
+    date: '2026-12-24',
+    title: 'ケシカスだらけになった',
+    text: 'だれかが大きくけしたあと。ノートはケシカスだらけ。でも、やわらかい。',
+    by: 'くろ',
+    color: 'black',
+    adds: ['きょうの異変「ケシカスだらけ」'],
   },
 ];
 

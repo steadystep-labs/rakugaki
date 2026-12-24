@@ -31,7 +31,7 @@ export function createSim({ seed = 1, mode = 'free', anomaly = null, meta = {}, 
   // 見えている画面の大きさ（敵が出る縁・遠いものを片づける距離に使う）。横の画面では広くなる
   let viewW = view?.w ?? VIEW_W, viewH = view?.h ?? VIEW_H;
   const amods = Object.assign(
-    { enemyRadiusMul: 1, enemySpeedMul: 1, enemyHpMul: 1, xpMul: 1, timeScale: 1, darkness: 0 },
+    { enemyRadiusMul: 1, enemySpeedMul: 1, enemyHpMul: 1, xpMul: 1, crowdMul: 1, timeScale: 1, darkness: 0 },
     anomaly && ANOMALIES[anomaly] ? ANOMALIES[anomaly].mods : {},
   );
 
@@ -150,7 +150,7 @@ export function createSim({ seed = 1, mode = 'free', anomaly = null, meta = {}, 
 
   function targetAlive() {
     const t = s.t;
-    return Math.min(MAX_ENEMIES - 20, 12 + t * 0.46 + Math.max(0, t - 150) * 0.12);
+    return Math.min(MAX_ENEMIES - 20, (12 + t * 0.46 + Math.max(0, t - 150) * 0.12) * amods.crowdMul);
   }
 
   // 群れ：2.5秒前に予告（どこが空いているか）→ すき間のある輪で出す。完全に囲むと逃げ道がなく、理不尽になるため
@@ -200,7 +200,7 @@ export function createSim({ seed = 1, mode = 'free', anomaly = null, meta = {}, 
     }
     const target = targetAlive();
     if (s.enemies.length >= target) return;
-    const perSec = 3.2 + s.t * 0.07; // ボス戦中も雑魚は湧き続ける（2026-12-20 オーナー判断）
+    const perSec = (3.2 + s.t * 0.07) * amods.crowdMul; // ボス戦中も雑魚は湧き続ける（2026-12-20 オーナー判断）
     s.spawnAcc += perSec * dt;
     while (s.spawnAcc >= 1) {
       s.spawnAcc -= 1;

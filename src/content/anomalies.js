@@ -27,7 +27,13 @@ export const ANOMALIES = {
     by: 'くろ',
     mods: { enemyRadiusMul: 0.7, enemySpeedMul: 1.25, enemyHpMul: 0.7, xpMul: 0.85 },
   },
+  crowd: {
+    name: 'ケシカスだらけ',
+    desc: '敵がたくさん。でも、やわらかい',
+    by: 'くろ',
+    mods: { crowdMul: 1.5, enemyHpMul: 0.65, enemySpeedMul: 0.9, xpMul: 0.7 },
+  },
 };
 
 // 日替わりで使う異変の順番（日付のシードで選ぶ）
-export const ANOMALY_ROTATION = ['giant', 'earlyBird', 'dark', 'tiny'];
+export const ANOMALY_ROTATION = ['giant', 'earlyBird', 'dark', 'tiny', 'crowd'];
