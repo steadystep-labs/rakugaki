@@ -450,6 +450,7 @@ export function createSim({ seed = 1, mode = 'free', anomaly = null, meta = {}, 
             id: s.nextId++, team: 'hero', weapon: w.id, x: h.x, y: h.y,
             vx: Math.cos(a) * st.speed, vy: Math.sin(a) * st.speed,
             r: st.radius, damage: st.damage, pierce: st.pierce, life: st.life, hit: new Set(),
+            bounce: st.bounce ?? 0, bounceRange: st.bounceRange ?? 0,
           });
         }
         emit('shoot', { weapon: w.id });
@@ -501,6 +502,22 @@ export function createSim({ seed = 1, mode = 'free', anomaly = null, meta = {}, 
     }
   }
 
+  // まだ当たっていない、いちばん近い敵へ向きを変える（いなければ false）
+  function bounceToNext(p) {
+    let best = null, bd = Infinity;
+    queryEnemies(p.x, p.y, p.bounceRange, (e) => {
+      if (e.hp <= 0 || p.hit.has(e.id)) return;
+      const d = (e.x - p.x) ** 2 + (e.y - p.y) ** 2;
+      if (d < bd) { bd = d; best = e; }
+    });
+    if (!best) return false;
+    const sp = Math.hypot(p.vx, p.vy), d = Math.sqrt(bd) || 1;
+    p.vx = ((best.x - p.x) / d) * sp; p.vy = ((best.y - p.y) / d) * sp;
+    p.bounce--;
+    p.life = Math.max(p.life, 0.6);
+    return true;
+  }
+
   function updateProjectiles(dt) {
     const h = s.hero;
     for (const p of s.projectiles) {
@@ -524,7 +541,8 @@ export function createSim({ seed = 1, mode = 'free', anomaly = null, meta = {}, 
           p.hit.add(e.id);
           const sp = Math.hypot(p.vx, p.vy) || 1;
           damageEnemy(e, p.damage, (p.vx / sp) * 70, (p.vy / sp) * 70);
-          if (p.pierce > 0) p.pierce--; else p.life = 0;
+          if (p.pierce > 0) p.pierce--;
+          else if (!(p.bounce > 0 && bounceToNext(p))) p.life = 0;
         });
       } else {
         const dx = p.x - h.x, dy = p.y - h.y, rr = p.r + h.r - 4;

@@ -13,7 +13,7 @@ import { wobblyRect, ATLAS } from '../fx/doodle.js';
 import { label, button, fadeTo, pin, W, H, isLandscape } from '../ui/ui.js';
 
 const DAY_COLOR = COLORS.blue.hex;
-const ICONS = { pencil: 'pencilShot', ruler: 'rulerIcon', compass: 'needle', plane: 'plane', crayonBlue: 'crayon', stampGreen: 'stampIcon', tack: 'pencilShot' };
+const ICONS = { pencil: 'pencilShot', ruler: 'rulerIcon', compass: 'needle', plane: 'plane', crayonBlue: 'crayon', stampGreen: 'stampIcon', tack: 'pencilShot', rubberBand: 'rubberBand' };
 const BOIL_MS = 125;
 const VIS = 1.15; // 見た目の拡大率（スマホで小さすぎないように）
 
@@ -294,7 +294,7 @@ export class GameScene extends Phaser.Scene {
       let img = this.live.proj.get(p.id);
       if (!img) {
         img = this.take('proj', 60);
-        img.projKey = p.team === 'enemy' ? 'enemyShot' : p.weapon === 'plane' ? 'plane' : 'pencilShot';
+        img.projKey = p.team === 'enemy' ? 'enemyShot' : p.weapon === 'plane' ? 'plane' : p.weapon === 'rubberBand' ? 'rubberBand' : 'pencilShot';
         this.live.proj.set(p.id, img);
       }
       this.art(img, img.projKey).setPosition(p.x, p.y).setRotation(Math.atan2(p.vy, p.vx)).setScale(VIS);

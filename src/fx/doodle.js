@@ -155,6 +155,12 @@ const DRAWERS = {
     g.lineStyle(3, INK, 1); drawPoly(g, pts); g.strokePath();
     jitterLine(g, rng, c - 7, c, c + 16, c, 0.5, 2);
   },
+  rubberBand(g, rng, s) {
+    const c = s / 2;
+    // のびた輪（中は抜けている）
+    g.lineStyle(4, INK, 1);
+    drawPoly(g, blobPoints(rng, c, c, 15, 9, 14, 0.08)); g.strokePath();
+  },
   needle(g, rng, s) {
     const c = s / 2;
     g.fillStyle(INK, 1);
@@ -269,7 +275,7 @@ const DRAWERS = {
 };
 
 const SIZES = {
-  hero: 96, crumb: 60, runner: 72, lump: 100, spitter: 60, neri: 64, hop: 56, boss: 200, pencilShot: 32, plane: 40, needle: 36,
+  hero: 96, crumb: 60, runner: 72, lump: 100, spitter: 60, neri: 64, hop: 56, boss: 200, pencilShot: 32, plane: 40, rubberBand: 40, needle: 36,
   enemyShot: 32, xp: 28, ink: 32, scrap: 14, splash: 20, crayon: 28, smudge: 100, joyRing: 160, joyKnob: 64,
   rulerIcon: 56, stampIcon: 56, star: 48, heart: 48,
 };

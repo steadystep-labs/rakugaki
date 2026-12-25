@@ -70,5 +70,22 @@ let bossAt = null;
 run(9, 305, { invincible: true, onStep: (s, ev) => { if (bossAt === null && ev.some((e) => e.type === 'boss')) bossAt = s.t; } });
 check(bossAt !== null && Math.abs(bossAt - 300) < 1, `ボスが5:00に出る（${bossAt?.toFixed(1)}秒）`);
 
+// 5. わゴム：当たったあと、次の敵へはねる（同じ1本が2体以上に当たる）。はねる回数の上限は超えない
+{
+  const sim = createSim({ seed: 31 });
+  const st = sim.state;
+  st.weapons = [{ id: 'rubberBand', lv: 1, cd: 0, angle: 0 }];
+  const hits = new Map();
+  for (let f = 0; f < 60 / STEP; f++) {
+    if (st.status === 'levelup') { sim.choose(0); continue; }
+    st.hero.hp = st.hero.maxHp;
+    for (const p of st.projectiles) if (p.weapon === 'rubberBand' && !hits.has(p.id)) hits.set(p.id, p.hit);
+    sim.step({ x: 0, y: 0 });
+  }
+  const n = [...hits.values()].map((h) => h.size);
+  const multi = n.filter((x) => x >= 2).length;
+  check(n.length > 20 && multi > n.length * 0.3 && Math.max(...n) <= 5, `わゴムが次の敵へはねる（${multi}/${n.length}本が2体以上、最大${Math.max(...n)}体）`);
+}
+
 console.log(failures.length ? `SIM TEST NG (${failures.length})` : 'SIM TEST OK');
 process.exit(failures.length ? 1 : 0);

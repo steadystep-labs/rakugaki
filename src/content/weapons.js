@@ -125,6 +125,27 @@ export const WEAPONS = {
     }),
     levelText: ['', '1本ふえる', 'いりょく+', '1本ふえる', '1本ふえる・はやい'],
   },
+  rubberBand: {
+    name: 'わゴム',
+    desc: 'パチン！当たると、つぎの敵へはねていく',
+    color: 'black',
+    kind: 'shot',
+    addedDay: 7,
+    by: 'くろ',
+    stats: (lv) => ({
+      cooldown: [1.7, 1.6, 1.5, 1.4, 1.25][lv - 1],
+      damage: [11, 12, 14, 16, 18][lv - 1],
+      count: [1, 1, 1, 1, 2][lv - 1],
+      pierce: 0,
+      bounce: [2, 3, 3, 4, 4][lv - 1], // 当たったあと、次の敵へはねる回数
+      bounceRange: 260,
+      spread: 0.5,
+      speed: 620,
+      radius: 10,
+      life: 0.9,
+    }),
+    levelText: ['', 'はねる回数+', 'いりょく+', 'はねる回数+', '2本になる'],
+  },
 };
 
 export const WEAPON_MAX_LEVEL = 5;
