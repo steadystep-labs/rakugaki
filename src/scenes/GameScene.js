@@ -275,6 +275,7 @@ export class GameScene extends Phaser.Scene {
       const base = ENEMIES[e.type].radius;
       let sc = e.r / base;
       if (e.type === 'runner') img.setRotation(Math.atan2(h.y - e.y, h.x - e.x));
+      else if (e.type === 'curl') img.setRotation(now * 0.005 * (e.wobble < Math.PI ? 1 : -1) + e.wobble);
       else if (e.type === 'boss') {
         img.setRotation(e.phase === 'dizzy' ? Math.sin(now * 0.03) * 0.15 : e.phase === 'charge' ? Math.atan2(e.cdy, e.cdx) * 0.1 : 0);
         if (e.phase === 'telegraph') sc *= 1 + Math.sin(now * 0.05) * 0.06;

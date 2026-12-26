@@ -118,6 +118,21 @@ const DRAWERS = {
     g.fillCircle(c - 5, c - 5, 2.6);
     g.fillCircle(c + 5, c - 5, 2.6);
   },
+  curl(g, rng, s) {
+    // くるんと丸まったケシカス：うずまきの線と、しっぽ
+    const c = s / 2;
+    blob(g, rng, c, c, 15, 14, PALETTE.enemyFill, PALETTE.enemyLine, 4, 0.08, 14);
+    g.lineStyle(5, PALETTE.enemyLine, 1);
+    jitterLine(g, rng, c + 13, c + 5, c + 21, c + 13, 0.8, 2);
+    g.lineStyle(3, INK, 1);
+    g.beginPath();
+    for (let i = 0; i <= 22; i++) {
+      const a = (i / 22) * Math.PI * 3.6, r = 1 + (i / 22) * 9.5;
+      const x = c + Math.cos(a) * r + rng.range(-0.5, 0.5), y = c + Math.sin(a) * r + rng.range(-0.5, 0.5);
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.strokePath();
+  },
   boss(g, rng, s) {
     const c = s / 2;
     // 消しゴム本体
@@ -275,7 +290,7 @@ const DRAWERS = {
 };
 
 const SIZES = {
-  hero: 96, crumb: 60, runner: 72, lump: 100, spitter: 60, neri: 64, hop: 56, boss: 200, pencilShot: 32, plane: 40, rubberBand: 40, needle: 36,
+  hero: 96, crumb: 60, runner: 72, lump: 100, spitter: 60, neri: 64, hop: 56, curl: 56, boss: 200, pencilShot: 32, plane: 40, rubberBand: 40, needle: 36,
   enemyShot: 32, xp: 28, ink: 32, scrap: 14, splash: 20, crayon: 28, smudge: 100, joyRing: 160, joyKnob: 64,
   rulerIcon: 56, stampIcon: 56, star: 48, heart: 48,
 };

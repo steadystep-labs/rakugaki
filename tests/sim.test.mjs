@@ -87,5 +87,29 @@ check(bossAt !== null && Math.abs(bossAt - 300) < 1, `ボスが5:00に出る（$
   check(n.length > 20 && multi > n.length * 0.3 && Math.max(...n) <= 5, `わゴムが次の敵へはねる（${multi}/${n.length}本が2体以上、最大${Math.max(...n)}体）`);
 }
 
+// 6. くるくるケシカス：まっすぐではなく回りこみ、それでも勇者のところに届く
+{
+  let reached = 0, minTurn = Infinity;
+  for (let seed = 41; seed < 49; seed++) {
+    const sim = createSim({ seed });
+    const st = sim.state;
+    st.weapons = [];
+    let e = null, turn = 0, prev = 0;
+    for (let f = 0; f < 12 / STEP; f++) {
+      if (st.status === 'levelup') { sim.choose(0); st.weapons = []; continue; }
+      st.hero.hp = st.hero.maxHp;
+      if (!e && st.enemies.length) { e = st.enemies[0]; e.type = 'curl'; e.speed = 135; e.hp = 1e6; prev = Math.atan2(e.y, e.x); }
+      st.enemies = e ? [e] : [];
+      sim.step({ x: 0, y: 0 });
+      if (!e) continue;
+      if (Math.hypot(e.x - st.hero.x, e.y - st.hero.y) < 60) { reached++; break; }
+      const a = Math.atan2(e.y - st.hero.y, e.x - st.hero.x);
+      turn += Math.atan2(Math.sin(a - prev), Math.cos(a - prev)); prev = a;
+    }
+    minTurn = Math.min(minTurn, Math.abs(turn));
+  }
+  check(reached === 8 && minTurn > 0.5, `くるくるケシカスが回りこんで届く（${reached}/8、回りこみ最小${(minTurn * 57.3).toFixed(0)}度）`);
+}
+
 console.log(failures.length ? `SIM TEST NG (${failures.length})` : 'SIM TEST OK');
 process.exit(failures.length ? 1 : 0);
